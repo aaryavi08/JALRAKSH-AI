@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+.vercel
+# local development record store (never committed)
+data/local-store.json

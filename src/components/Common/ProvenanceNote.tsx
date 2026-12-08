@@ -32,6 +32,35 @@ export function StatusText({
   );
 }
 
+export function CitationBadge({
+  status,
+  sourceUrl,
+}: {
+  status: 'cited' | 'needs_citation';
+  sourceUrl?: string | null;
+}) {
+  if (status === 'cited' && sourceUrl) {
+    return (
+      <a
+        href={sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 hover:underline"
+      >
+        Source link ↗
+      </a>
+    );
+  }
+  return (
+    <span
+      title="No verifiable source link is attached to this record."
+      className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300"
+    >
+      Needs citation
+    </span>
+  );
+}
+
 export function SectionHeader({
   title,
   subtitle,

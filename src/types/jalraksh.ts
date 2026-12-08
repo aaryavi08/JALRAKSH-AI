@@ -25,6 +25,12 @@ export type VerificationStatus =
   | 'Officially Documented'
   | 'Verified';
 
+/**
+ * 'cited'          – the record links to a public https:// source supplied by the admin.
+ * 'needs_citation' – no verifiable source link is attached; shown with a visible warning.
+ */
+export type CitationStatus = 'cited' | 'needs_citation';
+
 export type AlertCategory =
   | 'Water spread reduction'
   | 'Potential encroachment'
@@ -91,6 +97,8 @@ export interface LakeBoundaryPayload {
   geojson: GeoJSON.FeatureCollection;
   osmId?: string;
   isOfficialFtl: boolean;
+  /** Public https:// link to the official source (required for uploaded official FTL boundaries). */
+  sourceUrl?: string | null;
 }
 
 export interface SatelliteScene {
@@ -140,6 +148,9 @@ export interface EncroachmentObservation {
   supportingSource: string;
   evidenceSummary: string;
   satelliteReference?: string;
+  /** Public https:// link backing the supporting source; null when none was supplied. */
+  sourceUrl: string | null;
+  citationStatus: CitationStatus;
   verificationStatus: VerificationStatus;
   createdAt: string;
 }
@@ -155,6 +166,8 @@ export interface EnvironmentalAlert {
   evidence: string;
   satelliteImageRef?: string;
   source: string;
+  sourceUrl: string | null;
+  citationStatus: CitationStatus;
   confidenceLevel: 'High' | 'Moderate' | 'Preliminary';
   verificationStatus: VerificationStatus;
 }
@@ -166,7 +179,7 @@ export interface ProviderStatusItem {
   configured: boolean;
   requiresCredentials: boolean;
   requiredEnvVars: string[];
-  mode: 'Live Public API' | 'Configured' | 'Credentials Required';
+  mode: 'Live Public API' | 'Configured' | 'Not configured' | 'Not implemented';
   notes: string;
 }
 

@@ -1,7 +1,9 @@
 import { CheckCircle2, Plus, ShieldAlert, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { SectionHeader, StatusText } from '../components/Common/ProvenanceNote';
+import { AdminAccessPanel } from '../components/Common/AdminAccessPanel';
+import { CitationBadge, SectionHeader, StatusText } from '../components/Common/ProvenanceNote';
 import { SatelliteMap } from '../components/Map/SatelliteMap';
+import { useHasAdminToken } from '../services/adminAuth';
 import { api } from '../services/api';
 import type {
   EncroachmentClassification,
@@ -50,6 +52,10 @@ export function EncroachmentView({
   const [filterClass, setFilterClass] = useState<string>('all');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showFtlImport, setShowFtlImport] = useState(false);
+  const isAdmin = useHasAdminToken();
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [verifyUrl, setVerifyUrl] = useState('');
+  const [verifyError, setVerifyError] = useState<string | null>(null);
 
   // Create observation form state
   const [formLakeId, setFormLakeId] = useState(lake.id);
@@ -70,11 +76,13 @@ export function EncroachmentView({
   const [supportingSource, setSupportingSource] = useState('');
   const [evidenceSummary, setEvidenceSummary] = useState('');
   const [satelliteReference, setSatelliteReference] = useState('');
+  const [sourceUrl, setSourceUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   // FTL GeoJSON import state
-  const [ftlSourceLabel, setFtlSourceLabel] = useState('HMDA Official FTL GeoJSON');
+  const [ftlSourceLabel, setFtlSourceLabel] = useState('');
+  const [ftlSourceUrl, setFtlSourceUrl] = useState('');
   const [ftlGeojsonText, setFtlGeojsonText] = useState('');
   const [ftlError, setFtlError] = useState<string | null>(null);
   const [ftlSuccess, setFtlSuccess] = useState<string | null>(null);
@@ -102,6 +110,7 @@ export function EncroachmentView({
         supportingSource,
         evidenceSummary,
         satelliteReference,
+        sourceUrl: sourceUrl.trim() || undefined,
       });
       onObservationsChange([observation, ...observations]);
       setShowCreateForm(false);
@@ -109,6 +118,7 @@ export function EncroachmentView({
       setSupportingSource('');
       setEvidenceSummary('');
       setSatelliteReference('');
+      setSourceUrl('');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to log observation');
     } finally {
@@ -119,19 +129,24 @@ export function EncroachmentView({
   const handleUpdateVerification = async (
     id: string,
     verificationStatus: VerificationStatus,
-    nextClass?: EncroachmentClassification
+    nextClass?: EncroachmentClassification,
+    evidenceUrl?: string
   ) => {
+    setVerifyError(null);
     try {
       const { observation } = await api.updateEncroachmentVerification(
         id,
         verificationStatus,
-        nextClass
+        nextClass,
+        evidenceUrl
       );
       onObservationsChange(
         observations.map((o) => (o.id === observation.id ? observation : o))
       );
-    } catch {
-      // Handled gracefully
+      setVerifyingId(null);
+      setVerifyUrl('');
+    } catch (err) {
+      setVerifyError(err instanceof Error ? err.message : 'Could not update the record');
     }
   };
 
@@ -141,10 +156,11 @@ export function EncroachmentView({
     setFtlSuccess(null);
     try {
       const parsed = JSON.parse(ftlGeojsonText) as GeoJSON.FeatureCollection;
-      const saved = await api.uploadFtlBoundary(lake.id, parsed, ftlSourceLabel);
+      const saved = await api.uploadFtlBoundary(lake.id, parsed, ftlSourceLabel, ftlSourceUrl);
       onBoundaryUpdated(saved);
       setFtlSuccess(`Loaded official FTL boundary overlay for ${lake.name}.`);
       setFtlGeojsonText('');
+      setFtlSourceUrl('');
     } catch (err) {
       setFtlError(
         err instanceof Error
@@ -172,7 +188,7 @@ export function EncroachmentView({
         title="Encroachment & Land-Use Change Detection"
         subtitle="Evidence-based tracking around lake perimeters and FTL buffers. Land-use changes are never labeled illegal encroachment without supporting legal or official HMDA/Revenue evidence."
         action={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={`flex flex-wrap items-center gap-2 ${isAdmin ? '' : 'hidden'}`}>
             <button
               type="button"
               onClick={() => {
@@ -202,8 +218,10 @@ export function EncroachmentView({
         }
       />
 
+      <AdminAccessPanel />
+
       {/* FTL GeoJSON Importer */}
-      {showFtlImport && (
+      {isAdmin && showFtlImport && (
         <form
           onSubmit={handleFtlImport}
           className="rounded-lg border border-cyan-500/30 bg-[#0E1520] p-5 space-y-4"
@@ -230,6 +248,23 @@ export function EncroachmentView({
                 value={ftlSourceLabel}
                 onChange={(e) => setFtlSourceLabel(e.target.value)}
                 required
+                minLength={5}
+                maxLength={160}
+                placeholder="Issuing authority, document title and date"
+                className="w-full h-9 rounded border border-slate-700 bg-[#090E17] px-3 text-xs text-slate-200"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs text-slate-400 mb-1">
+                Official Source URL (https://, required)
+              </label>
+              <input
+                type="url"
+                value={ftlSourceUrl}
+                onChange={(e) => setFtlSourceUrl(e.target.value)}
+                required
+                pattern="https://.*"
+                placeholder="https://… link to the official FTL publication"
                 className="w-full h-9 rounded border border-slate-700 bg-[#090E17] px-3 text-xs text-slate-200"
               />
             </div>
@@ -287,7 +322,7 @@ export function EncroachmentView({
       )}
 
       {/* New Observation Form */}
-      {showCreateForm && (
+      {isAdmin && showCreateForm && (
         <form
           onSubmit={handleCreateSubmit}
           className="rounded-lg border border-slate-700 bg-[#0E1520] p-5 space-y-4"
@@ -443,6 +478,14 @@ export function EncroachmentView({
                 placeholder="Optional scene ID / date ref"
                 className="w-full h-9 rounded border border-slate-700 bg-[#090E17] px-3 text-xs text-slate-200"
               />
+              <input
+                type="url"
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+                pattern="https://.*"
+                placeholder="Source URL (https://) — required for official claims"
+                className="w-full h-9 rounded border border-slate-700 bg-[#090E17] px-3 text-xs text-slate-200"
+              />
             </div>
           </div>
 
@@ -561,6 +604,8 @@ export function EncroachmentView({
                     </h4>
                   </div>
 
+                  <div className="flex flex-col items-end gap-1.5">
+                  <CitationBadge status={obs.citationStatus} sourceUrl={obs.sourceUrl} />
                   <StatusText
                     tone={
                       obs.classification === 'Verified encroachment' ||
@@ -572,6 +617,7 @@ export function EncroachmentView({
                     }
                     label={obs.classification}
                   />
+                  </div>
                 </div>
 
                 <p className="text-xs text-slate-300 leading-relaxed">{obs.evidenceSummary}</p>
@@ -590,24 +636,63 @@ export function EncroachmentView({
 
                   <div className="flex items-center gap-2">
                     <span className="text-slate-300 font-medium">{obs.verificationStatus}</span>
-                    {obs.verificationStatus !== 'Verified' && (
+                    {isAdmin && obs.verificationStatus !== 'Verified' && verifyingId !== obs.id && (
                       <button
                         type="button"
-                        onClick={() =>
-                          handleUpdateVerification(
-                            obs.id,
-                            'Officially Documented',
-                            'Officially documented encroachment'
-                          )
-                        }
+                        onClick={() => {
+                          setVerifyingId(obs.id);
+                          setVerifyUrl(obs.sourceUrl ?? '');
+                          setVerifyError(null);
+                        }}
                         className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 text-[11px] text-slate-200 hover:border-cyan-500/40"
                       >
                         <CheckCircle2 className="h-3 w-3 text-emerald-400" />
-                        <span>Mark Officially Documented</span>
+                        <span>Mark Officially Documented…</span>
                       </button>
                     )}
                   </div>
                 </div>
+
+                {isAdmin && verifyingId === obs.id && (
+                  <div className="rounded border border-slate-700 bg-[#090E17] p-3 space-y-2">
+                    <label className="block text-[11px] text-slate-400">
+                      Public https:// link to the official notice, order or record (required)
+                    </label>
+                    <input
+                      type="url"
+                      value={verifyUrl}
+                      onChange={(e) => setVerifyUrl(e.target.value)}
+                      pattern="https://.*"
+                      placeholder="https://…"
+                      className="w-full h-8 rounded border border-slate-700 bg-[#0E1520] px-2.5 text-xs text-slate-200"
+                    />
+                    {verifyError && <div className="text-[11px] text-rose-400">{verifyError}</div>}
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setVerifyingId(null)}
+                        className="px-2.5 py-1 text-[11px] text-slate-400 hover:text-slate-200"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!verifyUrl.trim()}
+                        onClick={() =>
+                          handleUpdateVerification(
+                            obs.id,
+                            'Officially Documented',
+                            'Officially documented encroachment',
+                            verifyUrl.trim()
+                          )
+                        }
+                        className="rounded border border-cyan-500/40 bg-cyan-500/15 px-3 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+                      >
+                        Confirm with source
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
 

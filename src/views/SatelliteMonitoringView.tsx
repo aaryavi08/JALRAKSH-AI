@@ -90,7 +90,7 @@ export function SatelliteMonitoringView({
   }, []);
 
   const lakeObservations = observations.filter((o) => o.lakeId === lake.id);
-  const spectralProviders = providers.filter((p) => p.requiresCredentials);
+  const spectralProviders = providers.filter((p) => p.mode === 'Not implemented');
 
   return (
     <div className="space-y-6">
@@ -334,7 +334,7 @@ export function SatelliteMonitoringView({
               On-Demand NDWI / NDVI Pixel Computation
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              STAC scene discovery, true-color previews, and Esri Wayback tiles are active. Automated pixel-level NDWI/MNDWI/NDVI water-area extraction requires configuring server-side credentials:
+              STAC scene discovery, true-color previews, and Esri Wayback tiles are active. Automated pixel-level NDWI/MNDWI/NDVI water-area extraction is not implemented yet. These integrations are listed for transparency:
             </p>
             <div className="space-y-2 pt-1">
               {spectralProviders.map((sp) => (
@@ -342,15 +342,10 @@ export function SatelliteMonitoringView({
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-slate-200">{sp.name}</span>
                     <StatusText
-                      tone={sp.configured ? 'verified' : 'unavailable'}
-                      label={sp.configured ? 'Ready' : 'Env Required'}
+                      tone="unavailable"
+                      label="Not implemented"
                     />
                   </div>
-                  {!sp.configured && sp.requiredEnvVars.length > 0 && (
-                    <div className="mt-1 font-mono text-[11px] text-slate-400">
-                      {sp.requiredEnvVars.join(' · ')}
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

@@ -165,13 +165,8 @@ export function HistoricalComparisonView({
   const seasonB = getHydrologicalSeason(selectedSceneB?.dateFormatted || dateB);
   const seasonMismatch = seasonA !== seasonB;
 
-  const geeConfigured = providers.some(
-    (p) => p.id === 'google-earth-engine' && p.configured
-  );
-  const cdseConfigured = providers.some(
-    (p) => p.id === 'copernicus-cdse' && p.configured
-  );
-  const pixelAnalysisReady = geeConfigured || cdseConfigured;
+  // Pixel-level water-area analysis is not implemented yet; it is never reported as ready.
+  const pixelAnalysisReady = false;
 
   const leftSpec: ComparisonLayerSpec =
     imageryMode === 'wayback' && waybackA
@@ -578,7 +573,7 @@ export function HistoricalComparisonView({
             label={
               pixelAnalysisReady
                 ? 'Spectral Raster Engine Configured'
-                : 'Pixel Raster Credentials Needed for Area %'
+                : 'Pixel analysis: Not implemented yet'
             }
           />
         </div>
@@ -597,23 +592,19 @@ export function HistoricalComparisonView({
             >
               <div className="text-slate-300 font-medium">{item.metric}</div>
               <div className="font-mono text-sm text-slate-400">
-                {pixelAnalysisReady ? 'Ready to compute' : 'Not computed'}
+                Not computed
               </div>
               <div className="text-[11px] text-slate-500">Unit: {item.unit}</div>
             </div>
           ))}
         </div>
 
-        {!pixelAnalysisReady && (
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Visual side-by-side and swipe comparison across real satellite imagery is active above.
-            To compute verified pixel-level surface water area (hectares) and percentage deltas
-            without fabrication, configure{' '}
-            <span className="font-mono text-slate-300">GEE_SERVICE_ACCOUNT_JSON</span> or{' '}
-            <span className="font-mono text-slate-300">COPERNICUS_CLIENT_ID</span> /{' '}
-            <span className="font-mono text-slate-300">COPERNICUS_CLIENT_SECRET</span> on the server.
-          </p>
-        )}
+        <p className="text-xs text-slate-400 leading-relaxed">
+          Visual side-by-side and swipe comparison across real satellite imagery is active above.
+          Water-area, shoreline and vegetation metrics are <span className="text-slate-200">not computed</span>{' '}
+          in this version, so no numbers are shown rather than estimated ones. Public-data NDWI/MNDWI
+          analysis (no credentials needed) is planned for a later release.
+        </p>
       </div>
     </div>
   );
