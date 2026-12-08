@@ -9,15 +9,8 @@ import type {
 const STAC_CACHE = new Map<string, { expiresAt: number; data: SatelliteSearchResponse }>();
 let WAYBACK_CACHE: { expiresAt: number; releases: WaybackRelease[] } | null = null;
 
-export function getProviderStatuses(): ProviderStatusItem[] {
-  const hasCopernicus = Boolean(
-    process.env.COPERNICUS_CLIENT_ID && process.env.COPERNICUS_CLIENT_SECRET
-  );
-  const hasUsgs = Boolean(process.env.USGS_M2M_USERNAME && process.env.USGS_M2M_TOKEN);
-  const hasGee = Boolean(process.env.GEE_SERVICE_ACCOUNT_JSON);
-  const hasBhuvan = Boolean(process.env.BHUVAN_API_TOKEN);
-
-  return [
+export function getProviderStatuses(storage?: { kind: string; writable: boolean }): ProviderStatusItem[] {
+  const providers: ProviderStatusItem[] = [
     {
       id: 'planetary-computer',
       name: 'Microsoft Planetary Computer STAC',
@@ -26,7 +19,7 @@ export function getProviderStatuses(): ProviderStatusItem[] {
       requiresCredentials: false,
       requiredEnvVars: [],
       mode: 'Live Public API',
-      notes: 'Active without API keys for STAC search, cloud metadata, footprints, and rendered previews/tiles.',
+      notes: 'Public STAC search, cloud metadata, footprints and rendered previews/tiles; no API key required.',
     },
     {
       id: 'earth-search',
@@ -36,77 +29,79 @@ export function getProviderStatuses(): ProviderStatusItem[] {
       requiresCredentials: false,
       requiredEnvVars: [],
       mode: 'Live Public API',
-      notes: 'Active without API keys as redundant STAC catalog.',
+      notes: 'Used as a redundant STAC catalog when Planetary Computer returns few scenes.',
     },
     {
       id: 'esri-wayback',
       name: 'Esri World Imagery Wayback',
-      role: 'Historical high-resolution satellite basemap snapshots (2014–2026)',
+      role: 'Historical high-resolution satellite basemap snapshots',
       configured: true,
       requiresCredentials: false,
       requiredEnvVars: [],
       mode: 'Live Public API',
-      notes: 'Provides dated XYZ historical satellite layers directly on interactive maps.',
+      notes: 'Dated XYZ historical layers. Release dates are publication dates of the basemap, not necessarily capture dates.',
     },
     {
       id: 'osm-overpass',
-      name: 'OpenStreetMap Overpass API',
-      role: 'Verified community waterbody GIS polygons',
+      name: 'OpenStreetMap (Nominatim / Overpass)',
+      role: 'Community-mapped waterbody polygons (unofficial)',
       configured: true,
       requiresCredentials: false,
       requiredEnvVars: [],
       mode: 'Live Public API',
-      notes: 'Live lake boundary extraction; official HMDA FTL shapefiles can also be imported manually.',
+      notes: 'OSM polygons are approximate community data, not official FTL boundaries. Official FTL boundaries must be uploaded by an admin with a source link.',
     },
+    {
+      id: 'supabase-storage',
+      name: 'Supabase (persistent records storage)',
+      role: 'Stores observations, alerts and admin-uploaded official FTL boundaries',
+      configured: Boolean(storage?.writable && storage.kind === 'supabase'),
+      requiresCredentials: true,
+      requiredEnvVars: ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'],
+      mode: storage?.kind === 'supabase' ? 'Configured' : 'Not configured',
+      notes:
+        storage?.kind === 'supabase'
+          ? 'Connected. Records persist across deployments.'
+          : storage?.writable
+          ? 'Using a local development file store. Not used on Vercel.'
+          : 'Not configured: the deployment is serving read-only seed data and all writes are disabled.',
+    },
+  ];
+
+  const notImplemented: Array<Omit<ProviderStatusItem, 'configured' | 'requiresCredentials' | 'mode'>> = [
     {
       id: 'copernicus-cdse',
       name: 'Copernicus Data Space Ecosystem (CDSE)',
-      role: 'Authenticated Sentinel-2 GeoTIFF band downloads & on-demand NDWI/MNDWI/NDVI raster processing',
-      configured: hasCopernicus,
-      requiresCredentials: true,
-      requiredEnvVars: ['COPERNICUS_CLIENT_ID', 'COPERNICUS_CLIENT_SECRET'],
-      mode: hasCopernicus ? 'Configured' : 'Credentials Required',
-      notes: hasCopernicus
-        ? 'OAuth client configured for Copernicus Sentinel Hub Process API.'
-        : 'Add COPERNICUS_CLIENT_ID and COPERNICUS_CLIENT_SECRET to enable automated pixel-level NDWI/NDVI computation.',
+      role: 'Authenticated Sentinel-2 band downloads & raster processing',
+      requiredEnvVars: [],
+      notes: 'Not implemented. Public-data NDWI/MNDWI analysis is planned instead and needs no credentials.',
     },
     {
       id: 'usgs-m2m',
       name: 'USGS EarthExplorer / M2M API',
-      role: 'Authenticated bulk Landsat Collection 2 Level-2 GeoTIFF band retrieval (1984–present)',
-      configured: hasUsgs,
-      requiresCredentials: true,
-      requiredEnvVars: ['USGS_M2M_USERNAME', 'USGS_M2M_TOKEN'],
-      mode: hasUsgs ? 'Configured' : 'Credentials Required',
-      notes: hasUsgs
-        ? 'USGS M2M credentials configured.'
-        : 'Add USGS_M2M_USERNAME and USGS_M2M_TOKEN for authenticated USGS band downloads (public STAC metadata remains active).',
+      role: 'Authenticated bulk Landsat band retrieval',
+      requiredEnvVars: [],
+      notes: 'Not implemented. Landsat scene metadata comes from public STAC catalogs.',
     },
     {
       id: 'google-earth-engine',
       name: 'Google Earth Engine (GEE)',
-      role: 'Server-side multi-decade Landsat + Sentinel-2 time-series NDWI water-area aggregation',
-      configured: hasGee,
-      requiresCredentials: true,
-      requiredEnvVars: ['GEE_SERVICE_ACCOUNT_JSON'],
-      mode: hasGee ? 'Configured' : 'Credentials Required',
-      notes: hasGee
-        ? 'GEE service account configured.'
-        : 'Add GEE_SERVICE_ACCOUNT_JSON to enable automated 20-year pixel water-spread area curves.',
+      role: 'Server-side multi-decade time-series aggregation',
+      requiredEnvVars: [],
+      notes: 'Not implemented.',
     },
     {
       id: 'isro-bhuvan',
       name: 'ISRO / NRSC Bhuvan Resources',
       role: 'LISS-III / LISS-IV / Cartosat thematic waterbody layers',
-      configured: hasBhuvan,
-      requiresCredentials: true,
-      requiredEnvVars: ['BHUVAN_API_TOKEN'],
-      mode: hasBhuvan ? 'Configured' : 'Credentials Required',
-      notes: hasBhuvan
-        ? 'Bhuvan token configured.'
-        : 'Add BHUVAN_API_TOKEN when authorized by NRSC/Bhuvan Open Data portal.',
+      requiredEnvVars: [],
+      notes: 'Not implemented.',
     },
   ];
+  for (const n of notImplemented) {
+    providers.push({ ...n, configured: false, requiresCredentials: false, mode: 'Not implemented' });
+  }
+  return providers;
 }
 
 interface StacFeature {

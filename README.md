@@ -1,4 +1,7 @@
 # 🌊 JALRAKSH AI
+
+> **Deploying?** See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the step-by-step Vercel + Supabase setup (free plans).
+
 ### AI-Powered Urban Lake Intelligence & Environmental Monitoring Platform
 
 **Protecting Urban Lakes Through Satellite Intelligence, Geospatial Analysis and AI**

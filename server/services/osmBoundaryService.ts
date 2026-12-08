@@ -1,9 +1,38 @@
 import fs from 'fs';
 import path from 'path';
 import type { LakeBoundaryPayload, LakeRecord } from '../../src/types/jalraksh';
+import { config } from '../config.js';
+import type { RecordStore } from '../storage/types.js';
 
 const BOUNDARIES_DIR = path.resolve(process.cwd(), 'data', 'boundaries');
-const memoryCache = new Map<string, LakeBoundaryPayload>();
+const BOUNDARY_TTL_MS = 60 * 1000; // official uploads can change on another serverless instance
+const FALLBACK_TTL_MS = 60 * 1000; // never pin a transient bbox fallback for long
+const memoryCache = new Map<string, { payload: LakeBoundaryPayload; expiresAt: number }>();
+
+function cacheGet(lakeId: string): LakeBoundaryPayload | null {
+  const hit = memoryCache.get(lakeId);
+  if (hit && hit.expiresAt > Date.now()) return hit.payload;
+  if (hit) memoryCache.delete(lakeId);
+  return null;
+}
+
+function cacheSet(payload: LakeBoundaryPayload, ttlMs = Number.POSITIVE_INFINITY): void {
+  memoryCache.set(payload.lakeId, {
+    payload,
+    expiresAt: ttlMs === Number.POSITIVE_INFINITY ? Number.MAX_SAFE_INTEGER : Date.now() + ttlMs,
+  });
+}
+
+/** Disk caching is only meaningful off Vercel (the deployed filesystem is read-only). */
+function writeDiskCache(payload: LakeBoundaryPayload): void {
+  if (config.isVercel) return;
+  try {
+    if (!fs.existsSync(BOUNDARIES_DIR)) fs.mkdirSync(BOUNDARIES_DIR, { recursive: true });
+    fs.writeFileSync(safeBoundaryFilePath(payload.lakeId), JSON.stringify(payload, null, 2), 'utf-8');
+  } catch {
+    // Cache write optional
+  }
+}
 
 function safeBoundaryFilePath(lakeId: string): string {
   const sanitized = lakeId.replace(/[^a-z0-9-]/gi, '');
@@ -167,27 +196,36 @@ function ringCentroidDistance(feature: GeoJSON.Feature, lake: LakeRecord): numbe
 
 export async function getLakeBoundary(
   lake: LakeRecord,
+  store: RecordStore,
   forceRefresh = false
 ): Promise<LakeBoundaryPayload> {
-  if (!forceRefresh && memoryCache.has(lake.id)) {
-    return memoryCache.get(lake.id)!;
+  // 0. Admin-uploaded official FTL boundary (persistent store) always wins.
+  const uploaded = cacheGet(`official:${lake.id}`) ?? (await store.getBoundary(lake.id).catch(() => null));
+  if (uploaded) {
+    memoryCache.set(`official:${lake.id}`, { payload: uploaded, expiresAt: Date.now() + BOUNDARY_TTL_MS });
+    return uploaded;
   }
 
-  // Check disk cache first (also stores uploaded official FTL boundaries)
+  if (!forceRefresh) {
+    const cached = cacheGet(lake.id);
+    if (cached) return cached;
+  }
+
+  // 1. Boundary files committed to the repository (data/boundaries/<lake-id>.json)
   try {
     const filePath = safeBoundaryFilePath(lake.id);
     if (fs.existsSync(filePath)) {
       const diskData = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as LakeBoundaryPayload;
-      if (diskData.isOfficialFtl || !forceRefresh) {
-        memoryCache.set(lake.id, diskData);
+      if (!forceRefresh || diskData.isOfficialFtl) {
+        cacheSet(diskData);
         return diskData;
       }
     }
   } catch {
-    // Continue to Overpass query
+    // Continue to live OSM lookup
   }
 
-  // 1. Fast Nominatim OSM GeoJSON waterbody lookup
+  // 2. Fast Nominatim OSM GeoJSON waterbody lookup
   const searchNames = [lake.name, ...(lake.alternateNames || [])];
   for (const name of searchNames) {
     try {
@@ -238,19 +276,8 @@ export async function getLakeBoundary(
             },
           };
 
-          memoryCache.set(lake.id, payload);
-          try {
-            if (!fs.existsSync(BOUNDARIES_DIR)) {
-              fs.mkdirSync(BOUNDARIES_DIR, { recursive: true });
-            }
-            fs.writeFileSync(
-              safeBoundaryFilePath(lake.id),
-              JSON.stringify(payload, null, 2),
-              'utf-8'
-            );
-          } catch {
-            // Cache write optional
-          }
+          cacheSet(payload);
+          writeDiskCache(payload);
           return payload;
         }
       }
@@ -259,7 +286,7 @@ export async function getLakeBoundary(
     }
   }
 
-  // 2. Live Overpass API fallback for waterbody polygons intersecting lake bounding box
+  // 3. Live Overpass API fallback for waterbody polygons intersecting lake bounding box
   const [minLng, minLat, maxLng, maxLat] = lake.bbox;
   const overpassQuery = `
     [out:json][timeout:12];
@@ -320,15 +347,8 @@ export async function getLakeBoundary(
           },
         };
 
-        memoryCache.set(lake.id, payload);
-        try {
-          if (!fs.existsSync(BOUNDARIES_DIR)) {
-            fs.mkdirSync(BOUNDARIES_DIR, { recursive: true });
-          }
-          fs.writeFileSync(safeBoundaryFilePath(lake.id), JSON.stringify(payload, null, 2), 'utf-8');
-        } catch {
-          // Cache write optional
-        }
+        cacheSet(payload);
+        writeDiskCache(payload);
         return payload;
       }
     }
@@ -337,32 +357,27 @@ export async function getLakeBoundary(
   }
 
   const fallback = buildBboxFallback(lake);
-  memoryCache.set(lake.id, fallback);
+  cacheSet(fallback, FALLBACK_TTL_MS);
   return fallback;
 }
 
-export function saveOfficialFtlBoundary(
+export async function saveOfficialFtlBoundary(
   lake: LakeRecord,
+  store: RecordStore,
   geojson: GeoJSON.FeatureCollection,
-  sourceLabel: string
-): LakeBoundaryPayload {
+  sourceLabel: string,
+  sourceUrl: string
+): Promise<LakeBoundaryPayload> {
   const payload: LakeBoundaryPayload = {
     lakeId: lake.id,
     sourceType: 'official_ftl_geojson',
-    sourceLabel: sourceLabel.trim() || 'Imported Official FTL Boundary (GeoJSON)',
+    sourceLabel,
+    sourceUrl,
     fetchedAt: new Date().toISOString(),
     isOfficialFtl: true,
     geojson,
   };
-
-  memoryCache.set(lake.id, payload);
-  try {
-    if (!fs.existsSync(BOUNDARIES_DIR)) {
-      fs.mkdirSync(BOUNDARIES_DIR, { recursive: true });
-    }
-    fs.writeFileSync(safeBoundaryFilePath(lake.id), JSON.stringify(payload, null, 2), 'utf-8');
-  } catch {
-    // Non-fatal
-  }
-  return payload;
+  const saved = await store.upsertBoundary(payload);
+  memoryCache.set(`official:${lake.id}`, { payload: saved, expiresAt: Date.now() + BOUNDARY_TTL_MS });
+  return saved;
 }

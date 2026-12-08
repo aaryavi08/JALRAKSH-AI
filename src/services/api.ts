@@ -1,3 +1,4 @@
+import { getAdminToken } from './adminAuth';
 import type {
   EncroachmentClassification,
   EncroachmentObservation,
@@ -10,8 +11,14 @@ import type {
   WaybackRelease,
 } from '../types/jalraksh';
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+async function fetchJson<T>(url: string, init?: RequestInit & { admin?: boolean }): Promise<T> {
+  const { admin, ...rest } = init ?? {};
+  const headers = new Headers(rest.headers);
+  if (admin) {
+    const token = getAdminToken();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+  }
+  const res = await fetch(url, { ...rest, headers });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -33,18 +40,35 @@ export const api = {
 
   getLakeBoundary: (lakeId: string, refresh = false) =>
     fetchJson<LakeBoundaryPayload>(
-      `/api/lakes/${encodeURIComponent(lakeId)}/boundary${refresh ? '?refresh=1' : ''}`
+      `/api/lakes/${encodeURIComponent(lakeId)}/boundary${refresh ? '?refresh=1' : ''}`,
+      { admin: refresh }
     ),
+
+  /** Validates a candidate admin token against the server without persisting anything. */
+  verifyAdminToken: async (token: string): Promise<void> => {
+    const res = await fetch('/api/admin/session', { headers: { Authorization: `Bearer ${token}` } });
+    if (res.ok) return;
+    let message = `Admin check failed (${res.status})`;
+    try {
+      const body = (await res.json()) as { error?: string };
+      if (body.error) message = body.error;
+    } catch {
+      // ignore
+    }
+    throw new Error(message);
+  },
 
   uploadFtlBoundary: (
     lakeId: string,
     geojson: GeoJSON.FeatureCollection,
-    sourceLabel: string
+    sourceLabel: string,
+    sourceUrl: string
   ) =>
     fetchJson<LakeBoundaryPayload>(`/api/lakes/${encodeURIComponent(lakeId)}/boundary`, {
       method: 'POST',
+      admin: true,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ geojson, sourceLabel }),
+      body: JSON.stringify({ geojson, sourceLabel, sourceUrl }),
     }),
 
   searchSatelliteScenes: (params: {
@@ -88,9 +112,11 @@ export const api = {
     supportingSource: string;
     evidenceSummary: string;
     satelliteReference?: string;
+    sourceUrl?: string;
   }) =>
     fetchJson<{ observation: EncroachmentObservation }>('/api/encroachments', {
       method: 'POST',
+      admin: true,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
@@ -98,14 +124,16 @@ export const api = {
   updateEncroachmentVerification: (
     id: string,
     verificationStatus: VerificationStatus,
-    classification?: EncroachmentClassification
+    classification?: EncroachmentClassification,
+    sourceUrl?: string
   ) =>
     fetchJson<{ observation: EncroachmentObservation }>(
       `/api/encroachments/${encodeURIComponent(id)}`,
       {
         method: 'PATCH',
+        admin: true,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ verificationStatus, classification }),
+        body: JSON.stringify({ verificationStatus, classification, sourceUrl }),
       }
     ),
 

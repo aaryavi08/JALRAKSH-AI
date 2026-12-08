@@ -1,6 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { SectionHeader, StatusText } from '../components/Common/ProvenanceNote';
+import { CitationBadge, SectionHeader, StatusText } from '../components/Common/ProvenanceNote';
 import type {
   AlertCategory,
   EnvironmentalAlert,
@@ -72,7 +72,7 @@ export function AlertsView({
     <div className="space-y-6">
       <SectionHeader
         title="Environmental Alerts"
-        subtitle={`Verified and documented lake monitoring notices across Hyderabad. Batch-updated from institutional records and satellite checks (last successful refresh: ${new Date(
+        subtitle={`Lake monitoring notices recorded for Hyderabad. Records without a source link are marked "Needs citation" and are not verified. No automated detection runs yet (records last changed: ${new Date(
           lastRefreshedAt
         ).toLocaleString()}).`}
         action={
@@ -83,7 +83,7 @@ export function AlertsView({
             className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-[#0E1520] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh Feed</span>
+            <span>Reload Records</span>
           </button>
         }
       />
@@ -192,6 +192,7 @@ export function AlertsView({
                   Confidence: <span className="text-slate-200">{alert.confidenceLevel}</span>
                 </div>
                 <div>
+                  <CitationBadge status={alert.citationStatus} sourceUrl={alert.sourceUrl} />{' '}
                   Source: <span className="text-slate-300">{alert.source}</span>
                   {alert.satelliteImageRef ? ` · Imagery: ${alert.satelliteImageRef}` : ''}
                 </div>
