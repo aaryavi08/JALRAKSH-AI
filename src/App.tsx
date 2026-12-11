@@ -10,6 +10,7 @@ import type {
   NavSection,
   ProviderStatusItem,
 } from './types/jalraksh';
+import { useAuth } from './components/Auth/AuthProvider';
 import { AlertsView } from './views/AlertsView';
 import { EncroachmentView } from './views/EncroachmentView';
 import { HistoricalComparisonView } from './views/HistoricalComparisonView';
@@ -18,6 +19,7 @@ import { LakeProfileView } from './views/LakeProfileView';
 import { OverviewView } from './views/OverviewView';
 import { ReportsAnalyticsView } from './views/ReportsAnalyticsView';
 import { SatelliteMonitoringView } from './views/SatelliteMonitoringView';
+import { SignInView } from './views/SignInView';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
@@ -33,6 +35,18 @@ export default function App() {
 
   const [loadingInit, setLoadingInit] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
+
+  // Sign-in is optional: remember where the person came from so we can return there afterwards.
+  const { recovery } = useAuth();
+  const [returnTo, setReturnTo] = useState<NavSection>('overview');
+  const openSignIn = () => {
+    if (activeSection !== 'signin') setReturnTo(activeSection);
+    setActiveSection('signin');
+  };
+  // A password-recovery link must land on the form where the new password is set.
+  useEffect(() => {
+    if (recovery) setActiveSection('signin');
+  }, [recovery]);
 
   useEffect(() => {
     let active = true;
@@ -137,9 +151,17 @@ export default function App() {
           onSelectLake={setSelectedLakeId}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onGoToReports={() => setActiveSection('reports')}
+          onOpenSignIn={openSignIn}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
+          {activeSection === 'signin' && (
+            <SignInView
+              onAuthenticated={() => setActiveSection(returnTo)}
+              onCancel={() => setActiveSection(returnTo)}
+            />
+          )}
+
           {activeSection === 'overview' && (
             <OverviewView
               lakes={lakes}

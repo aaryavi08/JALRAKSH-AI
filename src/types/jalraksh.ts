@@ -6,7 +6,8 @@ export type NavSection =
   | 'encroachment'
   | 'alerts'
   | 'profile'
-  | 'reports';
+  | 'reports'
+  | 'signin';
 
 export type BoundarySourceType =
   | 'osm_verified'
