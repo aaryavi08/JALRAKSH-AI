@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Header } from './components/Layout/Header';
 import { Sidebar } from './components/Layout/Sidebar';
 import { api } from './services/api';
@@ -66,17 +66,23 @@ export default function App() {
     };
   }, []);
 
+  // Ignore boundary responses for a lake that is no longer selected (slow upstream OSM lookups).
+  const latestLakeRef = useRef(selectedLakeId);
+  latestLakeRef.current = selectedLakeId;
+
   const loadBoundary = async (lakeId: string, refresh = false) => {
     try {
       const data = await api.getLakeBoundary(lakeId, refresh);
-      setBoundary(data);
+      if (latestLakeRef.current === lakeId) setBoundary(data);
     } catch {
-      setBoundary(null);
+      if (latestLakeRef.current === lakeId) setBoundary(null);
     }
   };
 
   useEffect(() => {
     if (!selectedLakeId) return;
+    // Drop the previous lake's polygon immediately so it never draws over the new lake.
+    setBoundary(null);
     loadBoundary(selectedLakeId, false);
   }, [selectedLakeId]);
 

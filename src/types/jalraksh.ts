@@ -190,3 +190,39 @@ export interface SatelliteSearchResponse {
   warnings: string[];
   queriedAt: string;
 }
+
+export type TrendDirection =
+  | 'increasing'
+  | 'decreasing'
+  | 'stable'
+  | 'seasonal_fluctuation'
+  | 'insufficient_data';
+export type Severity = 'low' | 'moderate' | 'high' | 'unknown';
+export type ConfidenceLevel = 'low' | 'moderate' | 'high';
+
+export interface LakeHealthAnalysis {
+  lakeId: string;
+  lakeName: string;
+  model: string;
+  generatedAt: string;
+  summary: string;
+  waterSpreadTrend: {
+    direction: TrendDirection;
+    description: string;
+    seasonalContext: string;
+  };
+  riskIndicators: Array<{ indicator: string; severity: Severity; evidence: string }>;
+  recommendedChecks: string[];
+  dataConfidence: { level: ConfidenceLevel; reason: string };
+  /** Evidence limitations the person should read before relying on this brief. */
+  dataLimitations: string[];
+  /**
+   * Number of database-backed evidence records supplied to the model:
+   * water_spread_observations rows + encroachment observations + alerts for this lake.
+   */
+  groundedMetricsCount: number;
+  /** Breakdown of the above, for display. */
+  evidenceCounts: { waterSpreadRows: number; waterSpreadDates: number; observations: number; alerts: number };
+  /** True when this response was served from the short-lived cache for identical evidence. */
+  cached?: boolean;
+}

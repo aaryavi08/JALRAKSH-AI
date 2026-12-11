@@ -9,6 +9,9 @@ import type {
   WaybackRelease,
 } from '../../types/jalraksh';
 
+const esc = (v: unknown): string =>
+  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
 interface SatelliteMapProps {
   lake?: LakeRecord;
   allLakes?: LakeRecord[];
@@ -64,7 +67,12 @@ export function SatelliteMap({
     markersLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
+    // Keep tiles correct when the container resizes (sidebars, tab switches, responsive layouts).
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => map.invalidateSize()) : null;
+    if (ro && containerRef.current) ro.observe(containerRef.current);
+
     return () => {
+      ro?.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -179,6 +187,10 @@ export function SatelliteMap({
           offset: [0, -6],
         });
 
+        marker.bindPopup(
+          `<div style="min-width:190px;font-size:12px;line-height:1.45;"><div style="font-weight:600;margin-bottom:3px;">${esc(l.name)}</div><div style="font-size:11px;opacity:.8;">${esc(l.basinZone)}</div><div style="font-size:11px;opacity:.8;margin-top:3px;">${esc(l.location)}</div><div style="font-size:11px;opacity:.8;margin-top:3px;">Documented area: ${l.documentedSurfaceAreaHa ? esc(l.documentedSurfaceAreaHa) + ' ha' : 'not published'}</div></div>`
+        );
+
         if (onSelectLake) {
           marker.on('click', () => onSelectLake(l.id));
         }
@@ -206,10 +218,10 @@ export function SatelliteMap({
 
       marker.bindPopup(
         `<div style="min-width:200px;font-size:12px;line-height:1.45;">
-          <div style="font-weight:600;color:#F8FAFC;margin-bottom:4px;">${obs.changeCategory}</div>
-          <div style="color:${color};font-size:11px;margin-bottom:6px;">${obs.classification}</div>
-          <div style="color:#CBD5E1;margin-bottom:4px;">${obs.locationDescription}</div>
-          <div style="color:#94A3B8;font-size:11px;">Observed: ${obs.observationDate} · ${obs.verificationStatus}</div>
+          <div style="font-weight:600;color:#F8FAFC;margin-bottom:4px;">${esc(obs.changeCategory)}</div>
+          <div style="color:${color};font-size:11px;margin-bottom:6px;">${esc(obs.classification)}</div>
+          <div style="color:#CBD5E1;margin-bottom:4px;">${esc(obs.locationDescription)}</div>
+          <div style="color:#94A3B8;font-size:11px;">Observed: ${esc(obs.observationDate)} · ${esc(obs.verificationStatus)}</div>
         </div>`
       );
       marker.addTo(group);
