@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Single-page app: React + Leaflet ship in one entry chunk (~500 kB). Warn only above 700 kB.
+    build: {chunkSizeWarningLimit: 700},
     plugins: [
       react(),
       tailwindcss(),

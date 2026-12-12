@@ -19,6 +19,8 @@ interface HistoricalSwipeMapProps {
   leftSpec: ComparisonLayerSpec;
   rightSpec: ComparisonLayerSpec;
   viewMode: 'swipe' | 'side-by-side';
+  loadingLeft?: boolean;
+  loadingRight?: boolean;
 }
 
 export function HistoricalSwipeMap({
@@ -27,6 +29,8 @@ export function HistoricalSwipeMap({
   leftSpec,
   rightSpec,
   viewMode,
+  loadingLeft = false,
+  loadingRight = false,
 }: HistoricalSwipeMapProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const leftContainerRef = useRef<HTMLDivElement | null>(null);
@@ -38,6 +42,8 @@ export function HistoricalSwipeMap({
   const leftOverlayRef = useRef<L.GeoJSON | null>(null);
   const rightOverlayRef = useRef<L.GeoJSON | null>(null);
   const isSyncingRef = useRef(false);
+  // Remember the camera so switching Swipe <-> Side-by-side does not throw the user's pan/zoom away.
+  const lastViewRef = useRef<{ lakeId: string; center: L.LatLng; zoom: number } | null>(null);
 
   const [sliderPercent, setSliderPercent] = useState(50);
   const draggingRef = useRef(false);
@@ -65,8 +71,14 @@ export function HistoricalSwipeMap({
       attributionControl: false,
     });
 
-    leftMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 });
-    rightMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 });
+    const saved = lastViewRef.current;
+    if (saved && saved.lakeId === lake.id) {
+      leftMap.setView(saved.center, saved.zoom, { animate: false });
+      rightMap.setView(saved.center, saved.zoom, { animate: false });
+    } else {
+      leftMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 });
+      rightMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 });
+    }
 
     const syncMove = (source: L.Map, target: L.Map) => {
       if (isSyncingRef.current) return;
@@ -84,6 +96,7 @@ export function HistoricalSwipeMap({
     rightMapRef.current = rightMap;
 
     return () => {
+      lastViewRef.current = { lakeId: lake.id, center: leftMap.getCenter(), zoom: leftMap.getZoom() };
       leftMap.remove();
       rightMap.remove();
       leftMapRef.current = null;
@@ -149,12 +162,14 @@ export function HistoricalSwipeMap({
     }
   }, [boundary, lake.id, viewMode]);
 
+  // Re-measure only when the layout mode changes (not on every slider tick).
   useEffect(() => {
-    setTimeout(() => {
+    const t = setTimeout(() => {
       leftMapRef.current?.invalidateSize();
       rightMapRef.current?.invalidateSize();
     }, 60);
-  }, [viewMode, sliderPercent]);
+    return () => clearTimeout(t);
+  }, [viewMode, lake.id]);
 
   const updateSliderFromClientX = (clientX: number) => {
     if (!stageRef.current) return;
@@ -192,14 +207,16 @@ export function HistoricalSwipeMap({
           </div>
           <div className="relative">
             <div ref={leftContainerRef} className="w-full h-[430px]" />
-            {!leftSpec.tileUrl && (
+            {(loadingLeft || !leftSpec.tileUrl) && (
               <div className="absolute inset-0 z-[500] flex items-center justify-center bg-[#060910]/90 p-6 text-center text-xs text-slate-300">
-                No map tile layer available for this older date window. Select another acquisition or widen the target date.
+                {loadingLeft
+                  ? 'Searching the imagery archive…'
+                  : 'No map tile layer available for this older date window. Select another acquisition or widen the target date.'}
               </div>
             )}
           </div>
           <div className="px-3.5 py-2 border-t border-slate-800 text-[11px] text-slate-400">
-            {leftSpec.sourceLabel}
+            {leftSpec.sourceLabel} · {leftSpec.attribution}
           </div>
         </div>
 
@@ -213,14 +230,16 @@ export function HistoricalSwipeMap({
           </div>
           <div className="relative">
             <div ref={rightContainerRef} className="w-full h-[430px]" />
-            {!rightSpec.tileUrl && (
+            {(loadingRight || !rightSpec.tileUrl) && (
               <div className="absolute inset-0 z-[500] flex items-center justify-center bg-[#060910]/90 p-6 text-center text-xs text-slate-300">
-                No map tile layer available for this recent date window. Select another acquisition or widen the target date.
+                {loadingRight
+                  ? 'Searching the imagery archive…'
+                  : 'No map tile layer available for this recent date window. Select another acquisition or widen the target date.'}
               </div>
             )}
           </div>
           <div className="px-3.5 py-2 border-t border-slate-800 text-[11px] text-slate-400">
-            {rightSpec.sourceLabel}
+            {rightSpec.sourceLabel} · {rightSpec.attribution}
           </div>
         </div>
       </div>
@@ -254,6 +273,16 @@ export function HistoricalSwipeMap({
           <span className="font-mono tabular-nums text-teal-300">{rightSpec.dateLabel}</span>
         </div>
 
+        {(loadingLeft || loadingRight || !leftSpec.tileUrl || !rightSpec.tileUrl) && (
+          <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 w-[92%] max-w-xl -translate-x-1/2 rounded-md border border-amber-500/30 bg-[#090E17]/95 px-3 py-2 text-center text-xs text-amber-200">
+            {loadingLeft || loadingRight
+              ? 'Searching the imagery archive…'
+              : `No map layer for the ${!leftSpec.tileUrl ? 'older' : 'recent'} date${
+                  !leftSpec.tileUrl && !rightSpec.tileUrl ? 's' : ''
+                }. Pick another acquisition or widen the target date.`}
+          </div>
+        )}
+
         {/* Interactive Swipe Divider */}
         <div
           role="slider"
@@ -270,7 +299,7 @@ export function HistoricalSwipeMap({
             draggingRef.current = true;
             updateSliderFromClientX(e.clientX);
           }}
-          style={{ left: `${sliderPercent}%` }}
+          style={{ left: `${sliderPercent}%`, touchAction: 'none' }}
           className="absolute inset-y-0 z-30 -ml-0.5 w-1 bg-cyan-400 cursor-ew-resize focus:outline-none"
         >
           <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex h-9 w-9 items-center justify-center rounded-full border border-cyan-300 bg-[#090E17] text-cyan-300 shadow-lg">
@@ -281,10 +310,10 @@ export function HistoricalSwipeMap({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
         <span>
-          Left ({leftSpec.dateLabel}): {leftSpec.sourceLabel}
+          Left ({leftSpec.dateLabel}): {leftSpec.sourceLabel} · {leftSpec.attribution}
         </span>
         <span>
-          Right ({rightSpec.dateLabel}): {rightSpec.sourceLabel}
+          Right ({rightSpec.dateLabel}): {rightSpec.sourceLabel} · {rightSpec.attribution}
         </span>
       </div>
     </div>

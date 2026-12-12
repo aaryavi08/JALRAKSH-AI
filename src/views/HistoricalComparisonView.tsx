@@ -7,7 +7,7 @@ import {
   RefreshCw,
   SlidersHorizontal,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SectionHeader, StatusText } from '../components/Common/ProvenanceNote';
 import {
   HistoricalSwipeMap,
@@ -96,6 +96,10 @@ export function HistoricalComparisonView({
   const [loadingB, setLoadingB] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Monotonic request ids: a slow, older STAC response must never overwrite a newer one.
+  const requestIdRef = useRef({ A: 0, B: 0 });
+  const [waybackStatus, setWaybackStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+
   const [waybacks, setWaybacks] = useState<WaybackRelease[]>([]);
   const [waybackA, setWaybackA] = useState<WaybackRelease | null>(null);
   const [waybackB, setWaybackB] = useState<WaybackRelease | null>(null);
@@ -104,17 +108,20 @@ export function HistoricalComparisonView({
     api
       .getWaybackReleases()
       .then((res) => {
+        if (res.releases.length === 0) setWaybackStatus('unavailable');
         if (res.releases.length > 0) {
+          setWaybackStatus('ready');
           setWaybacks(res.releases);
           // Oldest Wayback release on left, newest Wayback release on right
           setWaybackA(res.releases[res.releases.length - 1]);
           setWaybackB(res.releases[0]);
         }
       })
-      .catch(() => {});
+      .catch(() => setWaybackStatus('unavailable'));
   }, []);
 
   const querySide = async (side: 'A' | 'B', targetDate: string) => {
+    const reqId = ++requestIdRef.current[side];
     if (side === 'A') setLoadingA(true);
     else setLoadingB(true);
     setErrorMsg(null);
@@ -129,6 +136,7 @@ export function HistoricalComparisonView({
         limit: 20,
       });
 
+      if (reqId !== requestIdRef.current[side]) return; // superseded by a newer request
       const best = pickBestScene(res.scenes, targetDate, lake);
       if (side === 'A') {
         setScenesA(res.scenes);
@@ -138,10 +146,13 @@ export function HistoricalComparisonView({
         setSelectedSceneB(best);
       }
     } catch (err) {
+      if (reqId !== requestIdRef.current[side]) return;
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load satellite imagery');
     } finally {
-      if (side === 'A') setLoadingA(false);
-      else setLoadingB(false);
+      if (reqId === requestIdRef.current[side]) {
+        if (side === 'A') setLoadingA(false);
+        else setLoadingB(false);
+      }
     }
   };
 
@@ -150,6 +161,11 @@ export function HistoricalComparisonView({
   };
 
   useEffect(() => {
+    // Clear the previous lake's scenes so stale imagery never shows under the new lake's name.
+    setScenesA([]);
+    setScenesB([]);
+    setSelectedSceneA(null);
+    setSelectedSceneB(null);
     queryBothDates(dateA, dateB);
   }, [lake.id]);
 
@@ -168,7 +184,7 @@ export function HistoricalComparisonView({
   // Pixel-level water-area analysis is not implemented yet; it is never reported as ready.
   const pixelAnalysisReady = false;
 
-  const leftSpec: ComparisonLayerSpec =
+  const leftBase: ComparisonLayerSpec =
     imageryMode === 'wayback' && waybackA
       ? {
           label: 'Older Satellite Image (Wayback)',
@@ -190,7 +206,7 @@ export function HistoricalComparisonView({
           fallbackImageUrl: selectedSceneA?.previewUrl || null,
         };
 
-  const rightSpec: ComparisonLayerSpec =
+  const rightBase: ComparisonLayerSpec =
     imageryMode === 'wayback' && waybackB
       ? {
           label: 'Recent Satellite Image (Wayback)',
@@ -211,6 +227,22 @@ export function HistoricalComparisonView({
           maxNativeZoom: selectedSceneB?.collection === 'landsat-c2-l2' ? 13 : 14,
           fallbackImageUrl: selectedSceneB?.previewUrl || null,
         };
+
+  // Wayback mode with no usable catalog must show an empty state, not silently fall back to STAC imagery.
+  const waybackMissing = (label: string): ComparisonLayerSpec => ({
+    label,
+    dateLabel: waybackStatus === 'loading' ? 'Loading…' : 'Unavailable',
+    sourceLabel:
+      waybackStatus === 'loading'
+        ? 'Fetching Esri Wayback release catalog'
+        : 'Esri Wayback catalog could not be loaded. Try again later or use Landsat / Sentinel-2.',
+    tileUrl: null,
+    attribution: 'Esri Wayback',
+  });
+  const waybackNotReady = imageryMode === 'wayback' && (!waybackA || !waybackB);
+  const leftSpec = waybackNotReady ? waybackMissing('Older Satellite Image (Wayback)') : leftBase;
+  const rightSpec = waybackNotReady ? waybackMissing('Recent Satellite Image (Wayback)') : rightBase;
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="space-y-6">
@@ -335,6 +367,8 @@ export function HistoricalComparisonView({
                     }
                   }}
                   aria-label="Older baseline target date"
+                  min="1982-01-01"
+                  max={today}
                   className="flex-1 h-9 rounded border border-slate-700 bg-[#0E1520] px-3 font-mono text-xs text-slate-100 focus:border-cyan-500 focus:outline-none"
                 />
                 <button
@@ -393,6 +427,8 @@ export function HistoricalComparisonView({
                     }
                   }}
                   aria-label="Recent comparison target date"
+                  min="1982-01-01"
+                  max={today}
                   className="flex-1 h-9 rounded border border-slate-700 bg-[#0E1520] px-3 font-mono text-xs text-slate-100 focus:border-cyan-500 focus:outline-none"
                 />
                 <button
@@ -488,6 +524,8 @@ export function HistoricalComparisonView({
         leftSpec={leftSpec}
         rightSpec={rightSpec}
         viewMode={viewMode}
+        loadingLeft={(imageryMode === 'stac' && loadingA) || (waybackNotReady && waybackStatus === 'loading')}
+        loadingRight={(imageryMode === 'stac' && loadingB) || (waybackNotReady && waybackStatus === 'loading')}
       />
 
       {/* Side-by-Side Direct Satellite Image Previews & Metadata */}

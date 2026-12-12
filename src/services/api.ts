@@ -4,6 +4,7 @@ import type {
   EncroachmentObservation,
   EnvironmentalAlert,
   LakeBoundaryPayload,
+  LakeHealthAnalysis,
   LakeRecord,
   ProviderStatusItem,
   SatelliteSearchResponse,
@@ -140,8 +141,16 @@ export const api = {
   getAlerts: () =>
     fetchJson<{ alerts: EnvironmentalAlert[]; lastRefreshedAt: string }>('/api/alerts'),
 
+  /** Evidence-grounded Gemini brief for one lake (server-side key; may take several seconds). */
+  analyzeLakeHealth: (lakeId: string) =>
+    fetchJson<LakeHealthAnalysis>(`/api/lakes/${encodeURIComponent(lakeId)}/ai-analysis`, {
+      method: 'POST',
+    }),
+
   refreshAlerts: () =>
     fetchJson<{ alerts: EnvironmentalAlert[]; lastRefreshedAt: string }>('/api/alerts/refresh', {
       method: 'POST',
     }),
 };
+
+export const analyzeLakeHealth = (lakeId: string) => api.analyzeLakeHealth(lakeId);

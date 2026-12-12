@@ -1,4 +1,5 @@
 import { Menu, FileDown } from 'lucide-react';
+import { AccountControl } from '../Auth/AccountControl';
 import type { LakeRecord, NavSection } from '../../types/jalraksh';
 
 interface HeaderProps {
@@ -8,6 +9,7 @@ interface HeaderProps {
   onSelectLake: (lakeId: string) => void;
   onOpenMobileMenu: () => void;
   onGoToReports: () => void;
+  onOpenSignIn: () => void;
 }
 
 const SECTION_TITLES: Record<NavSection, string> = {
@@ -19,6 +21,7 @@ const SECTION_TITLES: Record<NavSection, string> = {
   alerts: 'Environmental Alerts',
   profile: 'Lake Profile',
   reports: 'Reports & Multi-Lake Analytics',
+  signin: 'Sign In',
 };
 
 export function Header({
@@ -28,6 +31,7 @@ export function Header({
   onSelectLake,
   onOpenMobileMenu,
   onGoToReports,
+  onOpenSignIn,
 }: HeaderProps) {
   return (
     <header className="h-16 shrink-0 border-b border-slate-800/80 bg-[#090E17]/95 px-4 lg:px-6 flex items-center justify-between gap-4 no-print">
@@ -85,6 +89,8 @@ export function Header({
           <FileDown className="h-3.5 w-3.5" />
           <span>Generate Report</span>
         </button>
+
+        <AccountControl onSignIn={onOpenSignIn} />
       </div>
     </header>
   );

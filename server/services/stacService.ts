@@ -385,7 +385,8 @@ export async function getWaybackReleases(): Promise<{
       if (!Number.isFinite(releaseNum) || !entry?.itemTitle || !entry?.itemURL) continue;
       // Extract YYYY-MM-DD from title like "World Imagery (Wayback 2024-06-27)"
       const match = entry.itemTitle.match(/(\d{4}-\d{2}-\d{2})/);
-      const date = match ? match[1] : 'Unknown';
+      if (!match) continue; // undated releases would sort as "newest" and break the default Older/Recent pair
+      const date = match[1];
       const tileUrl = entry.itemURL
         .replace('{level}', '{z}')
         .replace('{row}', '{y}')

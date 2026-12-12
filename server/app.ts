@@ -12,6 +12,7 @@ import {
 import { getLakeBoundary, saveOfficialFtlBoundary } from './services/osmBoundaryService.js';
 import { createObservation, updateVerification } from './services/recordsService.js';
 import { getProviderStatuses, getWaybackReleases, searchSatelliteScenes } from './services/stacService.js';
+import { AiNotConfiguredError, AiUpstreamError, analyzeLakeHealth } from './services/aiAnalystService.js';
 import { getStore } from './storage/index.js';
 import { StorageUnavailableError, type RecordStore } from './storage/types.js';
 
@@ -53,6 +54,8 @@ export function createApp(opts: CreateAppOptions = {}) {
   const generalLimiter = createRateLimiter({ windowMs: 60_000, max: 240, name: 'general' });
   const heavyLimiter = createRateLimiter({ windowMs: 60_000, max: 40, name: 'heavy' });
   const writeLimiter = createRateLimiter({ windowMs: 60_000, max: 30, name: 'write' });
+  // Gemini calls spend a paid quota, so the AI route also gets its own, much stricter limiter.
+  const aiLimiter = createRateLimiter({ windowMs: 60_000, max: 6, name: 'ai' });
   app.use('/api', generalLimiter.middleware);
 
   // The official-boundary upload may carry a large GeoJSON; give that single route a larger limit.
@@ -315,6 +318,33 @@ export function createApp(opts: CreateAppOptions = {}) {
   // Kept for UI compatibility: "refresh" simply re-reads stored alerts. It no longer writes anything,
   // and it does NOT run automated detection (none exists yet).
   app.post('/api/alerts/refresh', sendAlerts);
+
+  // ---------------------------------------------------------------- AI lake health analyst
+  app.post(
+    '/api/lakes/:id/ai-analysis',
+    heavyLimiter.middleware,
+    aiLimiter.middleware,
+    wrap(async (req, res) => {
+      const lake = getLakeById(req.params.id);
+      if (!lake) {
+        res.status(404).json({ error: 'Lake not found' });
+        return;
+      }
+      try {
+        res.json(await analyzeLakeHealth(lake, store()));
+      } catch (err) {
+        if (err instanceof AiNotConfiguredError) {
+          res.status(503).json({ error: err.message });
+          return;
+        }
+        if (err instanceof AiUpstreamError) {
+          res.status(502).json({ error: err.message });
+          return;
+        }
+        throw err;
+      }
+    })
+  );
 
   app.all('/api/*', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

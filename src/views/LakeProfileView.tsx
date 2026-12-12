@@ -1,5 +1,6 @@
 import { ArrowRight, ExternalLink, MapPin, Satellite } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AiLakeAnalystCard } from '../components/Common/AiLakeAnalystCard';
 import { SectionHeader, StatusText } from '../components/Common/ProvenanceNote';
 import { SatelliteMap } from '../components/Map/SatelliteMap';
 import { api } from '../services/api';
@@ -78,6 +79,8 @@ export function LakeProfileView({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Main Profile Column (8 cols) */}
         <div className="xl:col-span-8 space-y-6">
+          <AiLakeAnalystCard key={lake.id} lakeId={lake.id} lakeName={lake.name} />
+
           {/* 1. Lake Overview */}
           <section className="rounded-lg border border-slate-800 bg-[#0E1520] p-5 space-y-4">
             <h3 className="font-display text-base font-semibold text-slate-100 pb-2 border-b border-slate-800/80">
