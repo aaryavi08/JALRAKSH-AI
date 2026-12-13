@@ -9,6 +9,8 @@ interface SignInViewProps {
   onAuthenticated: () => void;
   /** Optional "continue as guest" action. The dashboard is public and read-only without signing in. */
   onCancel?: () => void;
+  /** Show the operator admin-token panel under the form (default true). */
+  showOperatorAccess?: boolean;
 }
 
 type Mode = 'signin' | 'forgot';
@@ -58,7 +60,7 @@ function Field(props: {
   );
 }
 
-export function SignInView({ onAuthenticated, onCancel }: SignInViewProps) {
+export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = true }: SignInViewProps) {
   const { user, loading, recovery, isConfigured, signIn, sendPasswordReset, updatePassword } = useAuth();
   const uid = useId();
   const ids = {
@@ -207,7 +209,7 @@ export function SignInView({ onAuthenticated, onCancel }: SignInViewProps) {
     ? 'Choose a new password for your JALRAKSH AI account.'
     : mode === 'forgot'
     ? 'Enter your account email and we will send a reset link.'
-    : 'Sign in to your JALRAKSH AI account. The lake dashboard stays viewable without signing in.';
+    : 'Sign in to access the Hyderabad Lake Observatory dashboard.';
 
   const spinner = <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />;
 
@@ -233,8 +235,8 @@ export function SignInView({ onAuthenticated, onCancel }: SignInViewProps) {
           <div role="status" className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3.5 py-3 text-xs text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Account sign-in is not configured on this deployment. The dashboard remains fully viewable, and operators can unlock
-              admin actions with the admin token below.
+              Account sign-in is not configured on this deployment, so the dashboard is open. Operators can unlock admin
+              actions with the admin token below.
             </span>
           </div>
         )}
@@ -423,10 +425,12 @@ export function SignInView({ onAuthenticated, onCancel }: SignInViewProps) {
         )}
       </div>
 
-      <div className="space-y-2">
-        <h3 className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Operator access</h3>
-        <AdminAccessPanel />
-      </div>
+      {showOperatorAccess && (
+        <div className="space-y-2">
+          <h3 className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Operator access</h3>
+          <AdminAccessPanel />
+        </div>
+      )}
     </div>
   );
 }

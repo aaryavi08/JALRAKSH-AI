@@ -10,6 +10,7 @@ import type {
   NavSection,
   ProviderStatusItem,
 } from './types/jalraksh';
+import { AuthGate } from './components/Auth/AuthGate';
 import { useAuth } from './components/Auth/AuthProvider';
 import { AlertsView } from './views/AlertsView';
 import { EncroachmentView } from './views/EncroachmentView';
@@ -21,7 +22,7 @@ import { ReportsAnalyticsView } from './views/ReportsAnalyticsView';
 import { SatelliteMonitoringView } from './views/SatelliteMonitoringView';
 import { SignInView } from './views/SignInView';
 
-export default function App() {
+function Dashboard() {
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -37,7 +38,7 @@ export default function App() {
   const [initError, setInitError] = useState<string | null>(null);
 
   // Sign-in is optional: remember where the person came from so we can return there afterwards.
-  const { user, loading: authLoading, recovery, isConfigured } = useAuth();
+  const { recovery } = useAuth();
   const [returnTo, setReturnTo] = useState<NavSection>('overview');
   const openSignIn = () => {
     if (activeSection !== 'signin') setReturnTo(activeSection);
@@ -50,7 +51,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    if (authLoading) return; if (!user || recovery) return; async function loadInitial() {
+    async function loadInitial() {
       try {
         const [lakesRes, obsRes, alertsRes, providersRes] = await Promise.all([
           api.getLakes(),
@@ -78,7 +79,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [authLoading, isConfigured, user, recovery]);
+  }, []);
 
   // Ignore boundary responses for a lake that is no longer selected (slow upstream OSM lookups).
   const latestLakeRef = useRef(selectedLakeId);
@@ -107,26 +108,6 @@ export default function App() {
   };
 
   const selectedLake = lakes.find((l) => l.id === selectedLakeId) || lakes[0];
-
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#070B12] flex items-center justify-center p-6">
-        <div className="rounded-lg border border-slate-800 bg-[#0E1520] px-6 py-5 text-sm text-slate-300">
-          Checking authentication session...
-        </div>
-      </div>
-    );
-  }
-
-  if (!user || recovery) {
-    return (
-      <div className="min-h-screen bg-[#070B12] text-slate-100 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md">
-          <SignInView onAuthenticated={() => setActiveSection('overview')} />
-        </div>
-      </div>
-    );
-  }
 
   if (loadingInit) {
     return (
@@ -267,5 +248,14 @@ export default function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+/** The whole dashboard sits behind the sign-in gate (it steps aside when sign-in is not configured). */
+export default function App() {
+  return (
+    <AuthGate>
+      <Dashboard />
+    </AuthGate>
   );
 }

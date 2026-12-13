@@ -167,9 +167,22 @@ export const unconfiguredAuthService: AuthService = {
   signOut: async () => {},
 };
 
-function readEnv(name: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY'): string {
-  const raw = import.meta.env ? (name === 'VITE_SUPABASE_URL' ? import.meta.env.VITE_SUPABASE_URL : import.meta.env.VITE_SUPABASE_ANON_KEY) : '';
-  return (typeof raw === 'string' ? raw : '').trim();
+/**
+ * Vite inlines env variables at build time ONLY where it sees the exact expression `import.meta.env.VITE_NAME`.
+ * So each variable is read with its full literal expression: no optional chaining on `import.meta.env`, no
+ * bracket/dynamic keys and no aliasing of `import.meta.env`, all of which are left unreplaced (undefined) in
+ * production. Where `import.meta.env` does not exist (Node / `tsx --test`) the access throws, which is caught
+ * and treated as "not configured".
+ */
+function readEnv(): { url: string; anonKey: string } {
+  try {
+    return {
+      url: String(import.meta.env.VITE_SUPABASE_URL ?? '').trim(),
+      anonKey: String(import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim(),
+    };
+  } catch {
+    return { url: '', anonKey: '' };
+  }
 }
 
 /**
@@ -213,8 +226,7 @@ function createLazyAuthService(url: string, anonKey: string): AuthService {
 }
 
 function buildDefaultService(): AuthService {
-  const url = readEnv('VITE_SUPABASE_URL');
-  const anonKey = readEnv('VITE_SUPABASE_ANON_KEY');
+  const { url, anonKey } = readEnv();
   if (!url || !anonKey) return unconfiguredAuthService;
   return createLazyAuthService(url, anonKey);
 }

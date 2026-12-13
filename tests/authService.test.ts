@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AuthError, mapAuthError } from '../src/services/authService.js';
+import { AuthError, authService, mapAuthError } from '../src/services/authService.js';
 
 describe('mapAuthError', () => {
   it('maps bad credentials without leaking upstream text', () => {
@@ -22,5 +22,11 @@ describe('mapAuthError', () => {
     assert.equal(mapAuthError({ message: 'weird internal detail' }).message, 'Sign-in failed. Please try again.');
     const own = new AuthError('mine', 'unknown');
     assert.equal(mapAuthError(own), own);
+  });
+});
+
+describe('env handling in Node', () => {
+  it('does not throw when import.meta.env is undefined and reports "not configured"', () => {
+    assert.equal(authService.isConfigured, false);
   });
 });
