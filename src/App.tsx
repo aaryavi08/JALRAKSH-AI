@@ -50,7 +50,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    if (authLoading) return; if (isConfigured && (!user || recovery)) return; async function loadInitial() {
+    if (authLoading) return; if (!user || recovery) return; async function loadInitial() {
       try {
         const [lakesRes, obsRes, alertsRes, providersRes] = await Promise.all([
           api.getLakes(),
@@ -118,7 +118,7 @@ export default function App() {
     );
   }
 
-  if (isConfigured && (!user || recovery)) {
+  if (!user || recovery) {
     return (
       <div className="min-h-screen bg-[#070B12] text-slate-100 flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md">
