@@ -168,7 +168,7 @@ export const unconfiguredAuthService: AuthService = {
 };
 
 function readEnv(name: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY'): string {
-  const raw = name === 'VITE_SUPABASE_URL' ? import.meta.env?.VITE_SUPABASE_URL : import.meta.env?.VITE_SUPABASE_ANON_KEY;
+  const raw = import.meta.env ? (name === 'VITE_SUPABASE_URL' ? import.meta.env.VITE_SUPABASE_URL : import.meta.env.VITE_SUPABASE_ANON_KEY) : '';
   return (typeof raw === 'string' ? raw : '').trim();
 }
 
