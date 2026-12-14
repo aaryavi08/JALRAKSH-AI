@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader2, Waves } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AdminAccessPanel } from '../components/Common/AdminAccessPanel';
@@ -5,15 +6,13 @@ import { useAuth } from '../components/Auth/AuthProvider';
 import { AuthError } from '../services/authService';
 
 interface SignInViewProps {
-  /** Called once when the person is authenticated (after sign-in, or if already signed in). */
   onAuthenticated: () => void;
-  /** Optional "continue as guest" action (`Demo / Guest Access (Hyderabad Steward)`). */
   onCancel?: () => void;
-  /** Show the operator admin-token panel under the form (default false for clean gate). */
   showOperatorAccess?: boolean;
 }
 
 type Mode = 'signin' | 'forgot';
+type Lang = 'EN' | 'HI' | 'TE';
 type Banner = { kind: 'error' | 'success'; text: string };
 interface FieldErrors {
   email?: string;
@@ -21,6 +20,122 @@ interface FieldErrors {
   newPassword?: string;
   confirmPassword?: string;
 }
+
+const COPY: Record<
+  Lang,
+  {
+    tagline: string;
+    eyebrow: string;
+    titleSignIn: string;
+    subSignIn: string;
+    titleForgot: string;
+    subForgot: string;
+    titleRecovery: string;
+    subRecovery: string;
+    emailLabel: string;
+    passwordLabel: string;
+    rememberSession: string;
+    forgotPassword: string;
+    signInBtn: string;
+    signingInBtn: string;
+    orDivider: string;
+    googleBtn: string;
+    guestBtn: string;
+    sendResetBtn: string;
+    sendingResetBtn: string;
+    backToSignIn: string;
+    newPassLabel: string;
+    confirmPassLabel: string;
+    updatePassBtn: string;
+    updatingPassBtn: string;
+    footerNotice: string;
+  }
+> = {
+  EN: {
+    tagline: "Safeguarding Hyderabad's urban lakes with satellite intelligence and real-time water monitoring.",
+    eyebrow: 'SIGNINVIEW · STEWARD ACCESS',
+    titleSignIn: 'Sign in to JalRaksh AI',
+    subSignIn: 'Monitor Hyderabad urban lake spread, encroachment watchlists, and field water quality.',
+    titleForgot: 'Reset your password',
+    subForgot: 'Enter your account email and we will send a recovery link.',
+    titleRecovery: 'Set a new password',
+    subRecovery: 'Choose a new password for your JalRaksh AI steward account.',
+    emailLabel: 'Email Address',
+    passwordLabel: 'Password',
+    rememberSession: 'Remember this session',
+    forgotPassword: 'Forgot password?',
+    signInBtn: 'Sign In',
+    signingInBtn: 'Signing in…',
+    orDivider: 'OR',
+    googleBtn: 'Continue with Google',
+    guestBtn: 'Demo / Guest Access (Hyderabad Steward)',
+    sendResetBtn: 'Send reset link',
+    sendingResetBtn: 'Sending reset link…',
+    backToSignIn: 'Back to Sign In',
+    newPassLabel: 'New password',
+    confirmPassLabel: 'Confirm new password',
+    updatePassBtn: 'Update password',
+    updatingPassBtn: 'Updating password…',
+    footerNotice:
+      'Illustrative / Sample Dataset Notice: Lake extents, FTL spread percentages, NDWI, WQI, and telemetry metrics shown in this workspace are illustrative sample values for demonstration unless linked to live official sensors.',
+  },
+  HI: {
+    tagline: 'उपग्रह बुद्धिमत्ता और वास्तविक समय जल निगरानी के साथ हैदराबाद की शहरी झीलों की सुरक्षा।',
+    eyebrow: 'स्टीवर्ड एक्सेस · जलरक्ष एआई',
+    titleSignIn: 'JalRaksh AI में साइन इन करें',
+    subSignIn: 'हैदराबाद की शहरी झीलों के फैलाव, अतिक्रमण निगरानी सूची और जल गुणवत्ता की निगरानी करें।',
+    titleForgot: 'अपना पासवर्ड रीसेट करें',
+    subForgot: 'अपना खाता ईमेल दर्ज करें और हम आपको रिकवरी लिंक भेजेंगे।',
+    titleRecovery: 'नया पासवर्ड सेट करें',
+    subRecovery: 'अपने JalRaksh AI स्टीवर्ड खाते के लिए नया पासवर्ड चुनें।',
+    emailLabel: 'ईमेल पता',
+    passwordLabel: 'पासवर्ड',
+    rememberSession: 'इस सत्र को याद रखें',
+    forgotPassword: 'पासवर्ड भूल गए?',
+    signInBtn: 'साइन इन करें',
+    signingInBtn: 'साइन इन हो रहा है…',
+    orDivider: 'या',
+    googleBtn: 'Google के साथ जारी रखें',
+    guestBtn: 'डेमो / अतिथि प्रवेश (हैदराबाद स्टीवर्ड)',
+    sendResetBtn: 'रीसेट लिंक भेजें',
+    sendingResetBtn: 'रीसेट लिंक भेजा जा रहा है…',
+    backToSignIn: 'साइन इन पर वापस जाएं',
+    newPassLabel: 'नया पासवर्ड',
+    confirmPassLabel: 'नए पासवर्ड की पुष्टि करें',
+    updatePassBtn: 'पासवर्ड अपडेट करें',
+    updatingPassBtn: 'पासवर्ड अपडेट हो रहा है…',
+    footerNotice:
+      'नमूना डेटासेट सूचना: इस कार्यक्षेत्र में दिखाए गए झील क्षेत्र, FTL प्रतिशत, NDWI, WQI और टेलीमेट्री मान प्रदर्शन के लिए उदाहरणात्मक नमूना मान हैं।',
+  },
+  TE: {
+    tagline: 'ఉపగ్రహ మేధస్సు మరియు రియల్-టైమ్ నీటి పర్యవేక్షణతో హైదరాబాద్ పట్టణ సరస్సుల సంరక్షణ.',
+    eyebrow: 'స్టీవార్డ్ యాక్సెస్ · జల్‌రక్ష్ AI',
+    titleSignIn: 'JalRaksh AI లో సైన్ ఇన్ చేయండి',
+    subSignIn: 'హైదరాబాద్ పట్టణ సరస్సుల విస్తీర్ణం, ఆక్రమణల జాబితాలు మరియు నీటి నాణ్యతను పర్యవేక్షించండి.',
+    titleForgot: 'మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి',
+    subForgot: 'మీ ఖాతా ఇమెయిల్ నమోదు చేయండి, మేము రికవరీ లింక్ పంపుతాము.',
+    titleRecovery: 'కొత్త పాస్‌వర్డ్ సెట్ చేయండి',
+    subRecovery: 'మీ JalRaksh AI స్టీవార్డ్ ఖాతా కోసం కొత్త పాస్‌వర్డ్‌ను ఎంచుకోండి.',
+    emailLabel: 'ఇమెయిల్ చిరునామా',
+    passwordLabel: 'పాస్‌వర్డ్',
+    rememberSession: 'ఈ సెషన్‌ను గుర్తుంచుకోండి',
+    forgotPassword: 'పాస్‌వర్డ్ మర్చిపోయారా?',
+    signInBtn: 'సైన్ ఇన్ చేయండి',
+    signingInBtn: 'సైన్ ఇన్ అవుతోంది…',
+    orDivider: 'లేదా',
+    googleBtn: 'Google తో కొనసాగండి',
+    guestBtn: 'డెమో / గెస్ట్ యాక్సెస్ (హైదరాబాద్ స్టీవార్డ్)',
+    sendResetBtn: 'రీసెట్ లింక్ పంపండి',
+    sendingResetBtn: 'రీసెట్ లింక్ పంపబడుతోంది…',
+    backToSignIn: 'సైన్ ఇన్‌కు తిరిగి వెళ్ళండి',
+    newPassLabel: 'కొత్త పాస్‌వర్డ్',
+    confirmPassLabel: 'కొత్త పాస్‌వర్డ్‌ను నిర్ధారించండి',
+    updatePassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ చేయండి',
+    updatingPassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ అవుతోంది…',
+    footerNotice:
+      'నమూనా డేటాసెట్ గమనిక: ఈ వర్క్‌స్పేస్‌లో చూపబడిన సరస్సు విస్తీర్ణాలు, FTL శాతాలు, NDWI, WQI మరియు టెలిమెట్రీ కొలతలు ప్రదర్శన కోసం నమూనా విలువలు మాత్రమే.',
+  },
+};
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_NEW_PASSWORD = 8;
@@ -35,8 +150,34 @@ const inputClass = (hasError: boolean) =>
 const primaryButton =
   'inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#06B6D4] px-4 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#22D3EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:cursor-not-allowed disabled:opacity-60';
 
+const googleButton =
+  'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-700/90 bg-[#0A0F18] px-4 text-sm font-medium text-slate-100 transition-colors hover:border-slate-600 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-60';
+
 const guestButton =
   'inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/35 bg-[#0B1622] px-4 text-sm font-medium text-cyan-300 transition-colors hover:border-cyan-400/60 hover:bg-cyan-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-60';
+
+function GoogleIcon() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.91 0 10.44s.37 2.97 1.02 4.26l4.01-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"
+      />
+    </svg>
+  );
+}
 
 function Field(props: {
   id: string;
@@ -72,18 +213,22 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
     password: `${uid}-password`,
     newPassword: `${uid}-new-password`,
     confirmPassword: `${uid}-confirm-password`,
+    remember: `${uid}-remember`,
   };
 
   const [mode, setMode] = useState<Mode>('signin');
-  const [lang, setLang] = useState<'EN' | 'HI' | 'TE'>('EN');
+  const [lang, setLang] = useState<Lang>('EN');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberSession, setRememberSession] = useState(true);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<Banner | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const t = COPY[lang];
 
   const busyRef = useRef(false);
   const doneRef = useRef(false);
@@ -148,6 +293,44 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
     } finally {
       busyRef.current = false;
       if (mountedRef.current) setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (busyRef.current || submitting) return;
+    const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
+    const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      setBanner({
+        kind: 'error',
+        text: 'Google sign-in is not configured on this deployment. Use Demo / Guest Access below.',
+      });
+      return;
+    }
+
+    setErrors({});
+    setBanner(null);
+    busyRef.current = true;
+    setSubmitting(true);
+    try {
+      const client = createClient(supabaseUrl, supabaseAnonKey);
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+      if (error) throw error;
+    } catch (err) {
+      if (mountedRef.current) {
+        setBanner({
+          kind: 'error',
+          text: err instanceof Error ? err.message : 'Could not start Google sign-in. Try again.',
+        });
+        busyRef.current = false;
+        setSubmitting(false);
+      }
     }
   };
 
@@ -245,9 +428,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#06B6D4] text-slate-950 shadow-sm">
               <Waves className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="truncate text-xs sm:text-sm text-slate-400">
-              Safeguarding Hyderabad&apos;s urban lakes with satellite intelligence and real-time water monitoring.
-            </p>
+            <p className="truncate text-xs sm:text-sm text-slate-400">{t.tagline}</p>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Language selector">
@@ -278,22 +459,12 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
         <div className="w-full max-w-[440px] space-y-5">
           <div className="rounded-2xl border border-slate-800/90 bg-[#0D131F] p-7 sm:p-8 shadow-2xl shadow-black/60 space-y-6">
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#22D3EE]">
-                SIGNINVIEW · STEWARD ACCESS
-              </p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#22D3EE]">{t.eyebrow}</p>
               <h1 className="text-2xl font-bold tracking-tight text-white">
-                {recovery
-                  ? 'Set a new password'
-                  : mode === 'forgot'
-                  ? 'Reset your password'
-                  : 'Sign in to JalRaksh AI'}
+                {recovery ? t.titleRecovery : mode === 'forgot' ? t.titleForgot : t.titleSignIn}
               </h1>
               <p className="text-sm leading-relaxed text-slate-400">
-                {recovery
-                  ? 'Choose a new password for your JalRaksh AI steward account.'
-                  : mode === 'forgot'
-                  ? 'Enter your account email and we will send a recovery link.'
-                  : 'Monitor Hyderabad urban lake spread, encroachment watchlists, and field water quality.'}
+                {recovery ? t.subRecovery : mode === 'forgot' ? t.subForgot : t.subSignIn}
               </p>
             </div>
 
@@ -329,7 +500,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
 
             {recovery ? (
               <form onSubmit={handleUpdatePassword} noValidate className="space-y-4">
-                <Field id={ids.newPassword} label="New password" error={errors.newPassword}>
+                <Field id={ids.newPassword} label={t.newPassLabel} error={errors.newPassword}>
                   {(describedBy) => (
                     <input
                       id={ids.newPassword}
@@ -345,7 +516,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                     />
                   )}
                 </Field>
-                <Field id={ids.confirmPassword} label="Confirm new password" error={errors.confirmPassword}>
+                <Field id={ids.confirmPassword} label={t.confirmPassLabel} error={errors.confirmPassword}>
                   {(describedBy) => (
                     <input
                       id={ids.confirmPassword}
@@ -364,16 +535,16 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                   {submitting ? (
                     <>
                       {spinner}
-                      <span>Updating password…</span>
+                      <span>{t.updatingPassBtn}</span>
                     </>
                   ) : (
-                    'Update password'
+                    t.updatePassBtn
                   )}
                 </button>
               </form>
             ) : mode === 'forgot' ? (
               <form onSubmit={handleForgot} noValidate className="space-y-4">
-                <Field id={ids.email} label="Email Address" error={errors.email}>
+                <Field id={ids.email} label={t.emailLabel} error={errors.email}>
                   {(describedBy) => (
                     <input
                       id={ids.email}
@@ -393,10 +564,10 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                   {submitting ? (
                     <>
                       {spinner}
-                      <span>Sending reset link…</span>
+                      <span>{t.sendingResetBtn}</span>
                     </>
                   ) : (
-                    'Send reset link'
+                    t.sendResetBtn
                   )}
                 </button>
                 <div className="pt-1 text-center">
@@ -406,13 +577,13 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                     onClick={() => switchMode('signin')}
                     className="text-xs font-medium text-[#22D3EE] hover:underline focus:outline-none"
                   >
-                    Back to Sign In
+                    {t.backToSignIn}
                   </button>
                 </div>
               </form>
             ) : (
               <form onSubmit={handleSignIn} noValidate className="space-y-4">
-                <Field id={ids.email} label="Email Address" error={errors.email}>
+                <Field id={ids.email} label={t.emailLabel} error={errors.email}>
                   {(describedBy) => (
                     <input
                       id={ids.email}
@@ -429,21 +600,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                   )}
                 </Field>
 
-                <Field
-                  id={ids.password}
-                  label="Password"
-                  error={errors.password}
-                  rightSlot={
-                    <button
-                      type="button"
-                      disabled={submitting}
-                      onClick={() => switchMode('forgot')}
-                      className="text-xs font-medium text-[#22D3EE] hover:underline focus:outline-none disabled:opacity-60"
-                    >
-                      Forgot password?
-                    </button>
-                  }
-                >
+                <Field id={ids.password} label={t.passwordLabel} error={errors.password}>
                   {(describedBy) => (
                     <div className="relative">
                       <input
@@ -471,23 +628,55 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                   )}
                 </Field>
 
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <label htmlFor={ids.remember} className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                    <input
+                      id={ids.remember}
+                      type="checkbox"
+                      checked={rememberSession}
+                      onChange={(e) => setRememberSession(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-700 bg-[#0A0F18] accent-[#06B6D4]"
+                    />
+                    <span>{t.rememberSession}</span>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => switchMode('forgot')}
+                    className="text-xs font-medium text-[#22D3EE] hover:underline focus:outline-none disabled:opacity-60"
+                  >
+                    {t.forgotPassword}
+                  </button>
+                </div>
+
                 <button type="submit" disabled={disabled} className={primaryButton}>
                   {submitting ? (
                     <>
                       {spinner}
-                      <span>Signing in…</span>
+                      <span>{t.signingInBtn}</span>
                     </>
                   ) : (
-                    'Sign In'
+                    t.signInBtn
                   )}
                 </button>
 
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-slate-800/90" />
+                  <span className="mx-3 shrink text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                    {t.orDivider}
+                  </span>
+                  <div className="flex-grow border-t border-slate-800/90" />
+                </div>
+
+                <button type="button" disabled={disabled} onClick={handleGoogleSignIn} className={googleButton}>
+                  <GoogleIcon />
+                  <span>{t.googleBtn}</span>
+                </button>
+
                 {onCancel && (
-                  <div className="border-t border-slate-800/80 pt-4">
-                    <button type="button" disabled={submitting} onClick={onCancel} className={guestButton}>
-                      Demo / Guest Access (Hyderabad Steward)
-                    </button>
-                  </div>
+                  <button type="button" disabled={submitting} onClick={onCancel} className={guestButton}>
+                    {t.guestBtn}
+                  </button>
                 )}
               </form>
             )}
@@ -504,9 +693,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
 
       {/* Bottom dataset notice footer */}
       <footer className="w-full border-t border-slate-800/70 bg-[#070B12]/95 px-4 sm:px-6 py-2.5">
-        <p className="mx-auto max-w-7xl truncate text-[11px] text-slate-500">
-          Illustrative / Sample Dataset Notice: Lake extents, FTL spread percentages, NDWI, WQI, and telemetry metrics shown in this workspace are illustrative sample values for demonstration unless linked to live official sensors.
-        </p>
+        <p className="mx-auto max-w-7xl truncate text-[11px] text-slate-500">{t.footerNotice}</p>
       </footer>
     </div>
   );
