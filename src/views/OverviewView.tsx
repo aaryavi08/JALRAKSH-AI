@@ -147,6 +147,42 @@ const DASHBOARD_COPY: Record<
   },
 };
 
+const VERIFICATION_LABELS: Record<AppLang, Record<string, string>> = {
+  EN: {
+    Verified: 'Verified',
+    'Officially Documented': 'Officially Documented',
+    'Unverified Observation': 'Unverified Observation',
+  },
+  HI: {
+    Verified: 'सत्यापित',
+    'Officially Documented': 'आधिकारिक रूप से दर्ज',
+    'Unverified Observation': 'असत्यापित अवलोकन',
+  },
+  TE: {
+    Verified: 'ధృవీకరించబడింది',
+    'Officially Documented': 'అధికారికంగా నమోదు చేయబడింది',
+    'Unverified Observation': 'ధృవీకరించని పరిశీలన',
+  },
+};
+
+const PROVIDER_MODE_LABELS: Record<AppLang, Record<string, string>> = {
+  EN: {
+    'Live Public API': 'Live Public API',
+    Configured: 'Configured',
+    'Not implemented': 'Not implemented',
+  },
+  HI: {
+    'Live Public API': 'लाइव पब्लिक API',
+    Configured: 'कॉन्फ़िगर किया गया',
+    'Not implemented': 'लागू नहीं किया गया',
+  },
+  TE: {
+    'Live Public API': 'లైవ్ పబ్లిక్ API',
+    Configured: 'కాన్ఫిగర్ చేయబడింది',
+    'Not implemented': 'అమలు చేయబడలేదు',
+  },
+};
+
 interface OverviewViewProps {
   lakes: LakeRecord[];
   selectedLake: LakeRecord;
@@ -390,7 +426,7 @@ export function OverviewView({
                         ? 'satellite'
                         : 'caution'
                     }
-                    label={alert.verificationStatus}
+                    label={VERIFICATION_LABELS[lang][alert.verificationStatus] ?? alert.verificationStatus}
                   />
                 </div>
               </div>
@@ -415,7 +451,7 @@ export function OverviewView({
                 <div className="shrink-0 pt-0.5">
                   <StatusText
                     tone={p.configured ? 'verified' : 'unavailable'}
-                    label={p.mode}
+                    label={PROVIDER_MODE_LABELS[lang][p.mode] ?? p.mode}
                   />
                 </div>
               </div>
