@@ -175,7 +175,7 @@ function Field(props: {
 }
 
 export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = false }: SignInViewProps) {
-  const { user, loading, recovery, isConfigured, signIn, sendPasswordReset, updatePassword } = useAuth();
+  const { user, loading, recovery, isConfigured, signIn, signInWithGoogle, sendPasswordReset, updatePassword } = useAuth();
   const uid = useId();
   const ids = {
     email: `${uid}-email`,
@@ -225,6 +225,22 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
     setBanner(null);
     setPassword('');
     setShowPassword(false);
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (busyRef.current || submitting) return;
+    setErrors({});
+    setBanner(null);
+    busyRef.current = true;
+    setSubmitting(true);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      if (mountedRef.current) setBanner({ kind: 'error', text: err instanceof AuthError ? err.message : 'Google sign-in failed. Please try again.' });
+    } finally {
+      busyRef.current = false;
+      if (mountedRef.current) setSubmitting(false);
+    }
   };
 
   const handleSignIn = async (e: FormEvent) => {

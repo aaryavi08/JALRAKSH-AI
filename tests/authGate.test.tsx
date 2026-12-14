@@ -17,6 +17,7 @@ function fake(opts: { configured?: boolean; user?: AuthUser | null; getUser?: ()
       listeners.add(cb);
       return () => listeners.delete(cb);
     },
+    signInWithGoogle: async () => {},
     signIn: async () => USER,
     sendPasswordReset: async () => {},
     updatePassword: async () => {},

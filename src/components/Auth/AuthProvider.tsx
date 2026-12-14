@@ -9,6 +9,7 @@ interface AuthContextValue {
   recovery: boolean;
   isConfigured: boolean;
   signIn: (email: string, password: string) => Promise<AuthUser>;
+  signInWithGoogle: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -54,6 +55,7 @@ export function AuthProvider({ service = authService, children }: { service?: Au
   }, [service]);
 
   const signIn = useCallback((email: string, password: string) => service.signIn(email, password), [service]);
+  const signInWithGoogle = useCallback(() => service.signInWithGoogle(), [service]);
   const sendPasswordReset = useCallback((email: string) => service.sendPasswordReset(email), [service]);
   const updatePassword = useCallback(
     async (newPassword: string) => {
@@ -69,8 +71,8 @@ export function AuthProvider({ service = authService, children }: { service?: Au
   }, [service]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, recovery, isConfigured: service.isConfigured, signIn, sendPasswordReset, updatePassword, signOut }),
-    [user, loading, recovery, service.isConfigured, signIn, sendPasswordReset, updatePassword, signOut]
+    () => ({ user, loading, recovery, isConfigured: service.isConfigured, signIn, signInWithGoogle, sendPasswordReset, updatePassword, signOut }),
+    [user, loading, recovery, service.isConfigured, signIn, signInWithGoogle, sendPasswordReset, updatePassword, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

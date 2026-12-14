@@ -23,6 +23,7 @@ function fakeService(opts: { configured?: boolean; user?: AuthUser | null; signI
         listeners.delete(cb);
       };
     },
+    signInWithGoogle: async () => {},
     signIn: async (e, p) => {
       state.signIns.push([e, p]);
       return (opts.signIn ?? (async () => USER))(e, p);

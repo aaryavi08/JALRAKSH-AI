@@ -46,6 +46,7 @@ export interface AuthService {
   /** Subscribes to session changes. Returns the unsubscribe function. */
   onAuthStateChange(callback: (change: AuthChange) => void): () => void;
   signIn(email: string, password: string): Promise<AuthUser>;
+  signInWithGoogle(): Promise<void>;
   sendPasswordReset(email: string): Promise<void>;
   updatePassword(newPassword: string): Promise<void>;
   signOut(): Promise<void>;
@@ -114,6 +115,14 @@ export function createSupabaseAuthService(client: SupabaseClient): AuthService {
       });
       return () => data.subscription.unsubscribe();
     },
+    async signInWithGoogle() {
+      try {
+        const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+        if (error) throw error;
+      } catch (err) {
+        throw mapAuthError(err);
+      }
+    },
     async signIn(email, password) {
       try {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
@@ -162,6 +171,7 @@ export const unconfiguredAuthService: AuthService = {
   getUser: async () => null,
   onAuthStateChange: () => () => {},
   signIn: async () => notConfigured(),
+  signInWithGoogle: async () => notConfigured(),
   sendPasswordReset: async () => notConfigured(),
   updatePassword: async () => notConfigured(),
   signOut: async () => {},
@@ -219,6 +229,7 @@ function createLazyAuthService(url: string, anonKey: string): AuthService {
       };
     },
     signIn: (email, password) => guard((svc) => svc.signIn(email, password)),
+    signInWithGoogle: () => guard((svc) => svc.signInWithGoogle()),
     sendPasswordReset: (email) => guard((svc) => svc.sendPasswordReset(email)),
     updatePassword: (pw) => guard((svc) => svc.updatePassword(pw)),
     signOut: () => guard((svc) => svc.signOut()),
