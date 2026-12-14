@@ -184,7 +184,6 @@ export function OverviewView({
 
   return (
     <div className="space-y-6">
-      {/* Top summary metrics strip (flat hairline grid, tabular numbers) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-lg border border-slate-800 bg-[#0E1520] p-4">
           <div className="text-xs text-slate-400">{t.monitoredLakes}</div>
@@ -232,7 +231,6 @@ export function OverviewView({
         </div>
       </div>
 
-      {/* Main Focal Map + Selected Lake Context */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -265,7 +263,6 @@ export function OverviewView({
           />
         </div>
 
-        {/* Selected Lake Quick Briefing */}
         <div className="xl:col-span-4 rounded-lg border border-slate-800 bg-[#0E1520] p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -357,7 +354,6 @@ export function OverviewView({
         </div>
       </div>
 
-      {/* Bottom 2-column split: Recent Documented Alerts + Data Provider Readiness */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 rounded-lg border border-slate-800 bg-[#0E1520] p-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
