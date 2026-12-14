@@ -1,21 +1,18 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SignInView } from '../../views/SignInView';
 import { useAuth } from './AuthProvider';
 
 const noop = () => {};
 
 /**
- * Shows the sign-in screen until the person is authenticated, then renders the dashboard.
- *
- * This is a UX gate only: the data API itself is not protected by it.
- *
- * Fail-open: if Supabase sign-in is not configured for this build (missing VITE_SUPABASE_* variables) the
- * gate steps aside, so a misconfigured deployment shows the dashboard instead of an unusable login form.
+ * Shows the sign-in screen until the person is authenticated (or chooses Demo / Guest Access),
+ * then renders the dashboard.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
   const { user, loading, recovery, isConfigured } = useAuth();
+  const [guestAllowed, setGuestAllowed] = useState(false);
 
-  if (!isConfigured) return <>{children}</>;
+  if (!isConfigured || guestAllowed) return <>{children}</>;
 
   if (loading) {
     return (
@@ -27,12 +24,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
-  // A password-recovery session counts as signed in, but must finish setting a new password first.
   if (!user || recovery) {
     return (
-      <div className="min-h-screen bg-[#070B12] text-slate-100 flex items-center justify-center p-4">
-        <SignInView onAuthenticated={noop} showOperatorAccess={false} />
-      </div>
+      <SignInView
+        onAuthenticated={noop}
+        onCancel={recovery ? undefined : () => setGuestAllowed(true)}
+        showOperatorAccess={false}
+      />
     );
   }
 
