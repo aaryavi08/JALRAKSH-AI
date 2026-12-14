@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader2, Waves } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AdminAccessPanel } from '../components/Common/AdminAccessPanel';
@@ -38,8 +37,6 @@ const COPY: Record<
     forgotPassword: string;
     signInBtn: string;
     signingInBtn: string;
-    orDivider: string;
-    googleBtn: string;
     guestBtn: string;
     sendResetBtn: string;
     sendingResetBtn: string;
@@ -66,8 +63,6 @@ const COPY: Record<
     forgotPassword: 'Forgot password?',
     signInBtn: 'Sign In',
     signingInBtn: 'Signing in…',
-    orDivider: 'OR',
-    googleBtn: 'Continue with Google',
     guestBtn: 'Demo / Guest Access (Hyderabad Steward)',
     sendResetBtn: 'Send reset link',
     sendingResetBtn: 'Sending reset link…',
@@ -94,8 +89,6 @@ const COPY: Record<
     forgotPassword: 'पासवर्ड भूल गए?',
     signInBtn: 'साइन इन करें',
     signingInBtn: 'साइन इन हो रहा है…',
-    orDivider: 'या',
-    googleBtn: 'Google के साथ जारी रखें',
     guestBtn: 'डेमो / अतिथि प्रवेश (हैदराबाद स्टीवर्ड)',
     sendResetBtn: 'रीसेट लिंक भेजें',
     sendingResetBtn: 'रीसेट लिंक भेजा जा रहा है…',
@@ -122,8 +115,6 @@ const COPY: Record<
     forgotPassword: 'పాస్‌వర్డ్ మర్చిపోయారా?',
     signInBtn: 'సైన్ ఇన్ చేయండి',
     signingInBtn: 'సైన్ ఇన్ అవుతోంది…',
-    orDivider: 'లేదా',
-    googleBtn: 'Google తో కొనసాగండి',
     guestBtn: 'డెమో / గెస్ట్ యాక్సెస్ (హైదరాబాద్ స్టీవార్డ్)',
     sendResetBtn: 'రీసెట్ లింక్ పంపండి',
     sendingResetBtn: 'రీసెట్ లింక్ పంపబడుతోంది…',
@@ -150,34 +141,8 @@ const inputClass = (hasError: boolean) =>
 const primaryButton =
   'inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#06B6D4] px-4 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#22D3EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:cursor-not-allowed disabled:opacity-60';
 
-const googleButton =
-  'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-700/90 bg-[#0A0F18] px-4 text-sm font-medium text-slate-100 transition-colors hover:border-slate-600 hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-60';
-
 const guestButton =
   'inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/35 bg-[#0B1622] px-4 text-sm font-medium text-cyan-300 transition-colors hover:border-cyan-400/60 hover:bg-cyan-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-60';
-
-function GoogleIcon() {
-  return (
-    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.91 0 10.44s.37 2.97 1.02 4.26l4.01-3.14Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"
-      />
-    </svg>
-  );
-}
 
 function Field(props: {
   id: string;
@@ -293,44 +258,6 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
     } finally {
       busyRef.current = false;
       if (mountedRef.current) setSubmitting(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    if (busyRef.current || submitting) return;
-    const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
-    const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
-
-    if (!supabaseUrl || !supabaseAnonKey) {
-      setBanner({
-        kind: 'error',
-        text: 'Google sign-in is not configured on this deployment. Use Demo / Guest Access below.',
-      });
-      return;
-    }
-
-    setErrors({});
-    setBanner(null);
-    busyRef.current = true;
-    setSubmitting(true);
-    try {
-      const client = createClient(supabaseUrl, supabaseAnonKey);
-      const { error } = await client.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin,
-        },
-      });
-      if (error) throw error;
-    } catch (err) {
-      if (mountedRef.current) {
-        setBanner({
-          kind: 'error',
-          text: err instanceof Error ? err.message : 'Could not start Google sign-in. Try again.',
-        });
-        busyRef.current = false;
-        setSubmitting(false);
-      }
     }
   };
 
@@ -660,23 +587,12 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                   )}
                 </button>
 
-                <div className="relative flex items-center py-1">
-                  <div className="flex-grow border-t border-slate-800/90" />
-                  <span className="mx-3 shrink text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                    {t.orDivider}
-                  </span>
-                  <div className="flex-grow border-t border-slate-800/90" />
-                </div>
-
-                <button type="button" disabled={disabled} onClick={handleGoogleSignIn} className={googleButton}>
-                  <GoogleIcon />
-                  <span>{t.googleBtn}</span>
-                </button>
-
                 {onCancel && (
-                  <button type="button" disabled={submitting} onClick={onCancel} className={guestButton}>
-                    {t.guestBtn}
-                  </button>
+                  <div className="border-t border-slate-800/80 pt-4">
+                    <button type="button" disabled={submitting} onClick={onCancel} className={guestButton}>
+                      {t.guestBtn}
+                    </button>
+                  </div>
                 )}
               </form>
             )}
