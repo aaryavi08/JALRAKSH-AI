@@ -1,6 +1,7 @@
 import { ArrowRight, ExternalLink, Layers, RefreshCw } from 'lucide-react';
 import { SatelliteMap } from '../components/Map/SatelliteMap';
 import { StatusText } from '../components/Common/ProvenanceNote';
+import { useLanguage, type AppLang } from '../context/LanguageContext';
 import type {
   EncroachmentObservation,
   EnvironmentalAlert,
@@ -9,6 +10,142 @@ import type {
   NavSection,
   ProviderStatusItem,
 } from '../types/jalraksh';
+
+const DASHBOARD_COPY: Record<
+  AppLang,
+  {
+    monitoredLakes: string;
+    monitoredLakesSub: string;
+    documentedFtl: string;
+    haUnit: string;
+    documentedFtlSub: string;
+    liveProviders: string;
+    liveProvidersSub: string;
+    trackedAlerts: string;
+    obsSuffix: string;
+    updatedPrefix: string;
+    geoOverviewTitle: string;
+    geoOverviewDesc: string;
+    requeryBoundary: string;
+    fullProfile: string;
+    coordinatesLabel: string;
+    documentedAreaLabel: string;
+    pendingSurvey: string;
+    boundaryStatusLabel: string;
+    officialFtlLoaded: string;
+    osmPolygonActive: string;
+    bboxFallbackPending: string;
+    conservationLabel: string;
+    satelliteScenes: string;
+    compareDates: string;
+    recentAlertsTitle: string;
+    viewAllAlerts: string;
+    providerArchTitle: string;
+    serverSideLabel: string;
+    publicFeedsNote: string;
+    inspectFeeds: string;
+  }
+> = {
+  EN: {
+    monitoredLakes: 'Monitored Lakes',
+    monitoredLakesSub: 'Hyderabad Metropolitan Region',
+    documentedFtl: 'Documented FTL Extent',
+    haUnit: 'ha',
+    documentedFtlSub: 'Sum of published HMDA / HMWSSB figures',
+    liveProviders: 'Live Data Providers',
+    liveProvidersSub: 'STAC · Wayback · Overpass active',
+    trackedAlerts: 'Tracked Alerts & Observations',
+    obsSuffix: 'obs',
+    updatedPrefix: 'Updated',
+    geoOverviewTitle: 'Hyderabad Lakes Geospatial Overview',
+    geoOverviewDesc:
+      'Click any marker to focus a lake. Active polygon displays live OSM waterbody geometry or imported FTL boundary.',
+    requeryBoundary: 'Re-query Boundary',
+    fullProfile: 'Full Profile',
+    coordinatesLabel: 'Coordinates (WGS84)',
+    documentedAreaLabel: 'Documented Area',
+    pendingSurvey: 'Pending survey',
+    boundaryStatusLabel: 'Boundary & FTL Status',
+    officialFtlLoaded: 'Official FTL GeoJSON Loaded',
+    osmPolygonActive: 'OSM Waterbody Polygon Active',
+    bboxFallbackPending: 'Bounding Box Fallback (FTL Pending)',
+    conservationLabel: 'Conservation Designation',
+    satelliteScenes: 'Satellite Scenes',
+    compareDates: 'Compare Dates',
+    recentAlertsTitle: 'Recent Documented Environmental Alerts',
+    viewAllAlerts: 'View all alerts',
+    providerArchTitle: 'External Data Provider Architecture',
+    serverSideLabel: 'Server-side',
+    publicFeedsNote: 'Public STAC & Wayback catalogs run without credentials.',
+    inspectFeeds: 'Inspect feeds',
+  },
+  HI: {
+    monitoredLakes: 'निगरानी की जा रही झीलें',
+    monitoredLakesSub: 'हैदराबाद महानगर क्षेत्र',
+    documentedFtl: 'दर्ज FTL क्षेत्रफल',
+    haUnit: 'हेक्टेयर',
+    documentedFtlSub: 'प्रकाशित HMDA / HMWSSB आंकड़ों का योग',
+    liveProviders: 'लाइव डेटा प्रदाता',
+    liveProvidersSub: 'STAC · Wayback · Overpass सक्रिय',
+    trackedAlerts: 'ट्रैक किए गए अलर्ट और अवलोकन',
+    obsSuffix: 'अवलोकन',
+    updatedPrefix: 'अपडेट किया गया',
+    geoOverviewTitle: 'हैदराबाद झील भू-स्थानिक अवलोकन',
+    geoOverviewDesc:
+      'किसी झील पर ध्यान केंद्रित करने के लिए किसी भी मार्कर पर क्लिक करें। सक्रिय बहुभुज लाइव OSM जल निकाय ज्यामिति या आयातित FTL सीमा दिखाता है।',
+    requeryBoundary: 'सीमा पुनः क्वेरी करें',
+    fullProfile: 'पूर्ण प्रोफ़ाइल',
+    coordinatesLabel: 'निर्देशांक (WGS84)',
+    documentedAreaLabel: 'दर्ज क्षेत्रफल',
+    pendingSurvey: 'सर्वेक्षण लंबित',
+    boundaryStatusLabel: 'सीमा और FTL स्थिति',
+    officialFtlLoaded: 'आधिकारिक FTL GeoJSON लोड किया गया',
+    osmPolygonActive: 'OSM जल निकाय बहुभुज सक्रिय',
+    bboxFallbackPending: 'बाउंडिंग बॉक्स फ़ॉलबैक (FTL लंबित)',
+    conservationLabel: 'संरक्षण वर्गीकरण',
+    satelliteScenes: 'उपग्रह दृश्य',
+    compareDates: 'तिथियों की तुलना करें',
+    recentAlertsTitle: 'हाल के दर्ज पर्यावरणीय अलर्ट',
+    viewAllAlerts: 'सभी अलर्ट देखें',
+    providerArchTitle: 'बाहरी डेटा प्रदाता संरचना',
+    serverSideLabel: 'सर्वर-साइड',
+    publicFeedsNote: 'सार्वजनिक STAC और Wayback कैटलॉग बिना क्रेडेंशियल के चलते हैं।',
+    inspectFeeds: 'फ़ीड देखें',
+  },
+  TE: {
+    monitoredLakes: 'పర్యవేక్షిస్తున్న సరస్సులు',
+    monitoredLakesSub: 'హైదరాబాద్ మెట్రోపాలిటన్ ప్రాంతం',
+    documentedFtl: 'నమోదైన FTL విస్తీర్ణం',
+    haUnit: 'హెక్టార్లు',
+    documentedFtlSub: 'ప్రచురిత HMDA / HMWSSB గణాంకాల మొత్తం',
+    liveProviders: 'లైవ్ డేటా ప్రొవైడర్లు',
+    liveProvidersSub: 'STAC · Wayback · Overpass యాక్టివ్',
+    trackedAlerts: 'ట్రాక్ చేసిన అలర్ట్‌లు & పరిశీలనలు',
+    obsSuffix: 'పరిశీలనలు',
+    updatedPrefix: 'నవీకరించబడింది',
+    geoOverviewTitle: 'హైదరాబాద్ సరస్సుల జియోస్పేషియల్ అవలోకనం',
+    geoOverviewDesc:
+      'సరస్సును ఫోకస్ చేయడానికి ఏదైనా మార్కర్‌పై క్లిక్ చేయండి. యాక్టివ్ పాలిగాన్ లైవ్ OSM నీటి వనరుల జ్యామితి లేదా దిగుమతి చేసిన FTL సరిహద్దును చూపుతుంది.',
+    requeryBoundary: 'సరిహద్దును తిరిగి ప్రశ్నించండి',
+    fullProfile: 'పూర్తి ప్రొఫైల్',
+    coordinatesLabel: 'నిర్దేశాంకం (WGS84)',
+    documentedAreaLabel: 'నమోదైన విస్తీర్ణం',
+    pendingSurvey: 'సర్వే పెండింగ్‌లో ఉంది',
+    boundaryStatusLabel: 'సరిహద్దు & FTL స్థితి',
+    officialFtlLoaded: 'అధికారిక FTL GeoJSON లోడ్ అయింది',
+    osmPolygonActive: 'OSM వాటర్‌బాడీ పాలిగాన్ యాక్టివ్',
+    bboxFallbackPending: 'బౌండింగ్ బాక్స్ ఫాల్‌బ్యాక్ (FTL పెండింగ్)',
+    conservationLabel: 'సంరక్షణ హోదా',
+    satelliteScenes: 'ఉపగ్రహ దృశ్యాలు',
+    compareDates: 'తేదీలను పోల్చండి',
+    recentAlertsTitle: 'ఇటీవలి నమోదైన పర్యావరణ అలర్ట్‌లు',
+    viewAllAlerts: 'అన్ని అలర్ట్‌లను చూడండి',
+    providerArchTitle: 'బాహ్య డేటా ప్రొవైడర్ నిర్మాణం',
+    serverSideLabel: 'సర్వర్-సైడ్',
+    publicFeedsNote: 'పబ్లిక్ STAC & Wayback కేటలాగ్‌లు క్రెడెన్షియల్స్ లేకుండానే పనిచేస్తాయి.',
+    inspectFeeds: 'ఫీడ్‌లను తనిఖీ చేయండి',
+  },
+};
 
 interface OverviewViewProps {
   lakes: LakeRecord[];
@@ -35,6 +172,9 @@ export function OverviewView({
   onNavigate,
   onRefreshBoundary,
 }: OverviewViewProps) {
+  const { lang } = useLanguage();
+  const t = DASHBOARD_COPY[lang];
+
   const activePublicProviders = providers.filter((p) => p.configured).length;
   const documentedAreaTotalHa = lakes.reduce(
     (sum, l) => sum + (l.documentedSurfaceAreaHa ?? 0),
@@ -47,47 +187,47 @@ export function OverviewView({
       {/* Top summary metrics strip (flat hairline grid, tabular numbers) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-lg border border-slate-800 bg-[#0E1520] p-4">
-          <div className="text-xs text-slate-400">Monitored Lakes</div>
+          <div className="text-xs text-slate-400">{t.monitoredLakes}</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-slate-100">
             {lakes.length}
           </div>
           <div className="mt-1 text-xs text-slate-400">
-            Hyderabad Metropolitan Region
+            {t.monitoredLakesSub}
           </div>
         </div>
 
         <div className="rounded-lg border border-slate-800 bg-[#0E1520] p-4">
-          <div className="text-xs text-slate-400">Documented FTL Extent</div>
+          <div className="text-xs text-slate-400">{t.documentedFtl}</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-cyan-300">
             {documentedAreaTotalHa.toLocaleString()}{' '}
-            <span className="text-xs font-normal text-slate-400">ha</span>
+            <span className="text-xs font-normal text-slate-400">{t.haUnit}</span>
           </div>
           <div className="mt-1 text-xs text-slate-400">
-            Sum of published HMDA / HMWSSB figures
+            {t.documentedFtlSub}
           </div>
         </div>
 
         <div className="rounded-lg border border-slate-800 bg-[#0E1520] p-4">
-          <div className="text-xs text-slate-400">Live Data Providers</div>
+          <div className="text-xs text-slate-400">{t.liveProviders}</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-emerald-400">
             {activePublicProviders}{' '}
             <span className="text-xs font-normal text-slate-400">/ {providers.length}</span>
           </div>
           <div className="mt-1 text-xs text-slate-400">
-            STAC · Wayback · Overpass active
+            {t.liveProvidersSub}
           </div>
         </div>
 
         <div className="rounded-lg border border-slate-800 bg-[#0E1520] p-4">
-          <div className="text-xs text-slate-400">Tracked Alerts & Observations</div>
+          <div className="text-xs text-slate-400">{t.trackedAlerts}</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-amber-300">
             {alerts.length}{' '}
             <span className="text-xs font-normal text-slate-400">
-              · {observations.length} obs
+              · {observations.length} {t.obsSuffix}
             </span>
           </div>
           <div className="mt-1 text-xs text-slate-400 truncate">
-            Updated {lastAlertsRefresh.slice(0, 10)}
+            {t.updatedPrefix} {lastAlertsRefresh.slice(0, 10)}
           </div>
         </div>
       </div>
@@ -98,10 +238,10 @@ export function OverviewView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-100">
-                Hyderabad Lakes Geospatial Overview
+                {t.geoOverviewTitle}
               </h2>
               <p className="text-xs text-slate-400">
-                Click any marker to focus a lake. Active polygon displays live OSM waterbody geometry or imported FTL boundary.
+                {t.geoOverviewDesc}
               </p>
             </div>
             <button
@@ -110,7 +250,7 @@ export function OverviewView({
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0E1520] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-500/40 hover:text-cyan-200 transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Re-query Boundary</span>
+              <span>{t.requeryBoundary}</span>
             </button>
           </div>
 
@@ -140,31 +280,31 @@ export function OverviewView({
               onClick={() => onNavigate('profile')}
               className="inline-flex items-center gap-1 text-xs font-medium text-cyan-300 hover:text-cyan-200 whitespace-nowrap shrink-0"
             >
-              <span>Full Profile</span>
+              <span>{t.fullProfile}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800/80 text-xs">
             <div>
-              <div className="text-slate-400">Coordinates (WGS84)</div>
+              <div className="text-slate-400">{t.coordinatesLabel}</div>
               <div className="font-mono tabular-nums text-slate-200 mt-0.5">
                 {selectedLake.coordinates.lat.toFixed(4)}° N,{' '}
                 {selectedLake.coordinates.lng.toFixed(4)}° E
               </div>
             </div>
             <div>
-              <div className="text-slate-400">Documented Area</div>
+              <div className="text-slate-400">{t.documentedAreaLabel}</div>
               <div className="font-mono tabular-nums text-slate-200 mt-0.5">
                 {selectedLake.documentedSurfaceAreaHa
-                  ? `${selectedLake.documentedSurfaceAreaHa} ha`
-                  : 'Pending survey'}
+                  ? `${selectedLake.documentedSurfaceAreaHa} ${t.haUnit}`
+                  : t.pendingSurvey}
               </div>
             </div>
           </div>
 
           <div className="pt-3 border-t border-slate-800/80 space-y-2">
-            <div className="text-xs text-slate-400">Boundary & FTL Status</div>
+            <div className="text-xs text-slate-400">{t.boundaryStatusLabel}</div>
             <StatusText
               tone={
                 boundary?.isOfficialFtl
@@ -175,10 +315,10 @@ export function OverviewView({
               }
               label={
                 boundary?.isOfficialFtl
-                  ? 'Official FTL GeoJSON Loaded'
+                  ? t.officialFtlLoaded
                   : boundary?.sourceType === 'osm_verified'
-                  ? 'OSM Waterbody Polygon Active'
-                  : 'Bounding Box Fallback (FTL Pending)'
+                  ? t.osmPolygonActive
+                  : t.bboxFallbackPending
               }
             />
             <p className="text-xs text-slate-400 leading-relaxed">
@@ -187,7 +327,7 @@ export function OverviewView({
           </div>
 
           <div className="pt-3 border-t border-slate-800/80 space-y-2">
-            <div className="text-xs text-slate-400">Conservation Designation</div>
+            <div className="text-xs text-slate-400">{t.conservationLabel}</div>
             <div className="text-xs text-slate-200 font-medium">
               {selectedLake.conservationInfo.designation}
             </div>
@@ -203,14 +343,14 @@ export function OverviewView({
               className="flex items-center justify-center gap-1.5 rounded-md border border-slate-700 bg-[#131C2B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40 hover:text-cyan-200 transition-colors"
             >
               <Layers className="h-3.5 w-3.5" />
-              <span>Satellite Scenes</span>
+              <span>{t.satelliteScenes}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('comparison')}
               className="flex items-center justify-center gap-1.5 rounded-md bg-cyan-500/15 border border-cyan-500/35 px-3 py-2 text-xs font-medium text-cyan-200 hover:bg-cyan-500/25 transition-colors"
             >
-              <span>Compare Dates</span>
+              <span>{t.compareDates}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -222,14 +362,14 @@ export function OverviewView({
         <div className="lg:col-span-7 rounded-lg border border-slate-800 bg-[#0E1520] p-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
             <h3 className="font-display text-sm font-semibold text-slate-100">
-              Recent Documented Environmental Alerts
+              {t.recentAlertsTitle}
             </h3>
             <button
               type="button"
               onClick={() => onNavigate('alerts')}
               className="text-xs text-cyan-300 hover:text-cyan-200"
             >
-              View all alerts
+              {t.viewAllAlerts}
             </button>
           </div>
           <div className="divide-y divide-slate-800/70">
@@ -265,9 +405,9 @@ export function OverviewView({
         <div className="lg:col-span-5 rounded-lg border border-slate-800 bg-[#0E1520] p-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
             <h3 className="font-display text-sm font-semibold text-slate-100">
-              External Data Provider Architecture
+              {t.providerArchTitle}
             </h3>
-            <span className="text-xs text-slate-400">Server-side</span>
+            <span className="text-xs text-slate-400">{t.serverSideLabel}</span>
           </div>
           <div className="divide-y divide-slate-800/70">
             {providers.map((p) => (
@@ -286,13 +426,13 @@ export function OverviewView({
             ))}
           </div>
           <div className="mt-3 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Public STAC & Wayback catalogs run without credentials.</span>
+            <span>{t.publicFeedsNote}</span>
             <button
               type="button"
               onClick={() => onNavigate('satellite')}
               className="inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 shrink-0"
             >
-              <span>Inspect feeds</span>
+              <span>{t.inspectFeeds}</span>
               <ExternalLink className="h-3 w-3" />
             </button>
           </div>
