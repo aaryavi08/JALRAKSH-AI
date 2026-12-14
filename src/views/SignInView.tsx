@@ -35,20 +35,25 @@ const COPY: Record<
     subForgot: string;
     titleRecovery: string;
     subRecovery: string;
+    notConfiguredNotice: string;
     emailLabel: string;
     passwordLabel: string;
     rememberSession: string;
     forgotPassword: string;
     signInBtn: string;
     signingInBtn: string;
+    googleBtn: string;
+    signingGoogleBtn: string;
     guestBtn: string;
     sendResetBtn: string;
     sendingResetBtn: string;
     backToSignIn: string;
     newPassLabel: string;
+    newPassPlaceholder: string;
     confirmPassLabel: string;
     updatePassBtn: string;
     updatingPassBtn: string;
+    operatorAccessTitle: string;
     footerNotice: string;
   }
 > = {
@@ -61,20 +66,26 @@ const COPY: Record<
     subForgot: 'Enter your account email and we will send a recovery link.',
     titleRecovery: 'Set a new password',
     subRecovery: 'Choose a new password for your JalRaksh AI steward account.',
+    notConfiguredNotice:
+      'Account sign-in is not configured on this deployment. Use Demo / Guest Access below to view the dashboard.',
     emailLabel: 'Email Address',
     passwordLabel: 'Password',
     rememberSession: 'Remember this session',
     forgotPassword: 'Forgot password?',
     signInBtn: 'Sign In',
     signingInBtn: 'Signing in…',
+    googleBtn: 'Continue with Google',
+    signingGoogleBtn: 'Redirecting to Google…',
     guestBtn: 'Demo / Guest Access (Hyderabad Steward)',
     sendResetBtn: 'Send reset link',
     sendingResetBtn: 'Sending reset link…',
     backToSignIn: 'Back to Sign In',
     newPassLabel: 'New password',
+    newPassPlaceholder: 'At least 8 characters',
     confirmPassLabel: 'Confirm new password',
     updatePassBtn: 'Update password',
     updatingPassBtn: 'Updating password…',
+    operatorAccessTitle: 'Operator access',
     footerNotice:
       'Hyderabad Lake Observatory Workspace · Lake extents, FTL spread, NDWI, WQI, and boundary telemetry.',
   },
@@ -87,20 +98,26 @@ const COPY: Record<
     subForgot: 'अपना खाता ईमेल दर्ज करें और हम आपको रिकवरी लिंक भेजेंगे।',
     titleRecovery: 'नया पासवर्ड सेट करें',
     subRecovery: 'अपने JalRaksh AI स्टीवर्ड खाते के लिए नया पासवर्ड चुनें।',
+    notConfiguredNotice:
+      'इस डिप्लॉयमेंट पर खाता साइन-इन कॉन्फ़िगर नहीं है। डैशबोर्ड देखने के लिए नीचे डेमो / अतिथि प्रवेश का उपयोग करें।',
     emailLabel: 'ईमेल पता',
     passwordLabel: 'पासवर्ड',
     rememberSession: 'इस सत्र को याद रखें',
     forgotPassword: 'पासवर्ड भूल गए?',
     signInBtn: 'साइन इन करें',
     signingInBtn: 'साइन इन हो रहा है…',
+    googleBtn: 'Google से जारी रखें',
+    signingGoogleBtn: 'Google पर रीडायरेक्ट किया जा रहा है…',
     guestBtn: 'डेमो / अतिथि प्रवेश (हैदराबाद स्टीवर्ड)',
     sendResetBtn: 'रीसेट लिंक भेजें',
     sendingResetBtn: 'रीसेट लिंक भेजा जा रहा है…',
     backToSignIn: 'साइन इन पर वापस जाएं',
     newPassLabel: 'नया पासवर्ड',
+    newPassPlaceholder: 'कम से कम 8 अक्षर',
     confirmPassLabel: 'नए पासवर्ड की पुष्टि करें',
     updatePassBtn: 'पासवर्ड अपडेट करें',
     updatingPassBtn: 'पासवर्ड अपडेट हो रहा है…',
+    operatorAccessTitle: 'ऑपरेटर एक्सेस',
     footerNotice:
       'हैदराबाद झील वेधशाला कार्यक्षेत्र · झील क्षेत्र, FTL फैलाव, NDWI, WQI और सीमा टेलीमेट्री।',
   },
@@ -113,20 +130,26 @@ const COPY: Record<
     subForgot: 'మీ ఖాతా ఇమెయిల్ నమోదు చేయండి, మేము రికవరీ లింక్ పంపుతాము.',
     titleRecovery: 'కొత్త పాస్‌వర్డ్ సెట్ చేయండి',
     subRecovery: 'మీ JalRaksh AI స్టీవార్డ్ ఖాతా కోసం కొత్త పాస్‌వర్డ్‌ను ఎంచుకోండి.',
+    notConfiguredNotice:
+      'ఈ డిప్లాయ్‌మెంట్‌లో ఖాతా సైన్-ఇన్ కాన్ఫిగర్ చేయబడలేదు. డ్యాష్‌బోర్డ్ చూడటానికి క్రింద డెమో / గెస్ట్ యాక్సెస్ ఉపయోగించండి.',
     emailLabel: 'ఇమెయిల్ చిరునామా',
     passwordLabel: 'పాస్‌వర్డ్',
     rememberSession: 'ఈ సెషన్‌ను గుర్తుంచుకోండి',
     forgotPassword: 'పాస్‌వర్డ్ మర్చిపోయారా?',
     signInBtn: 'సైన్ ఇన్ చేయండి',
     signingInBtn: 'సైన్ ఇన్ అవుతోంది…',
+    googleBtn: 'Google తో కొనసాగించండి',
+    signingGoogleBtn: 'Google కు దారి మళ్లించబడుతోంది…',
     guestBtn: 'డెమో / గెస్ట్ యాక్సెస్ (హైదరాబాద్ స్టీవార్డ్)',
     sendResetBtn: 'రీసెట్ లింక్ పంపండి',
     sendingResetBtn: 'రీసెట్ లింక్ పంపబడుతోంది…',
     backToSignIn: 'సైన్ ఇన్‌కు తిరిగి వెళ్ళండి',
     newPassLabel: 'కొత్త పాస్‌వర్డ్',
+    newPassPlaceholder: 'కనీసం 8 అక్షరాలు',
     confirmPassLabel: 'కొత్త పాస్‌వర్డ్‌ను నిర్ధారించండి',
     updatePassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ చేయండి',
     updatingPassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ అవుతోంది…',
+    operatorAccessTitle: 'ఆపరేటర్ యాక్సెస్',
     footerNotice:
       'హైదరాబాద్ సరస్సుల అబ్జర్వేటరీ వర్క్‌స్పేస్ · సరస్సు విస్తీర్ణం, FTL వ్యాప్తి, NDWI, WQI మరియు బౌండరీ టెలిమెట్రీ.',
   },
@@ -145,8 +168,34 @@ const inputClass = (hasError: boolean) =>
 const primaryButton =
   'inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#06B6D4] px-4 text-sm font-semibold text-slate-950 transition-colors hover:bg-[#22D3EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:cursor-not-allowed disabled:opacity-60';
 
+const googleButton =
+  'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-700 bg-[#0A0F18] px-4 text-sm font-medium text-slate-100 transition-colors hover:border-slate-600 hover:bg-slate-800/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-60';
+
 const guestButton =
   'inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/35 bg-[#0B1622] px-4 text-sm font-medium text-cyan-300 transition-colors hover:border-cyan-400/60 hover:bg-cyan-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-60';
+
+function GoogleMark() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-.11 2.77-.9 3.63l2.95 2.29c1.72-1.59 2.97-3.93 2.97-8.16z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-2.95-2.29c-1.08.72-2.45 1.16-4.98 1.16-3.82 0-7.06-2.58-8.21-6.05l-3.05 2.36C3.71 21.18 7.54 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M3.79 13.91c-.29-.87-.46-1.8-.46-2.76s.17-1.89.46-2.76L.74 6.03C.27 7.67 0 9.39 0 11.15s.27 3.48.74 5.12l3.05-2.36z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.46c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.07 15.23 0 12 0 7.54 0 3.71 2.82.74 6.97l3.05 2.36C4.94 7.04 8.18 4.46 12 4.46z"
+      />
+    </svg>
+  );
+}
 
 function Field(props: {
   id: string;
@@ -236,7 +285,12 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
     try {
       await signInWithGoogle();
     } catch (err) {
-      if (mountedRef.current) setBanner({ kind: 'error', text: err instanceof AuthError ? err.message : 'Google sign-in failed. Please try again.' });
+      if (mountedRef.current) {
+        setBanner({
+          kind: 'error',
+          text: err instanceof AuthError ? err.message : 'Google sign-in failed. Please try again.',
+        });
+      }
     } finally {
       busyRef.current = false;
       if (mountedRef.current) setSubmitting(false);
@@ -364,6 +418,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
   };
 
   const disabled = submitting || !isConfigured;
+  const googleDisabled = submitting || !isConfigured;
   const spinner = <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />;
 
   return (
@@ -421,9 +476,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                 className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-3 text-xs text-amber-200"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>
-                  Account sign-in is not configured on this deployment. Use Demo / Guest Access below to view the dashboard.
-                </span>
+                <span>{t.notConfiguredNotice}</span>
               </div>
             )}
 
@@ -458,7 +511,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                       aria-invalid={Boolean(errors.newPassword)}
                       aria-describedby={describedBy}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="At least 8 characters"
+                      placeholder={t.newPassPlaceholder}
                       className={inputClass(Boolean(errors.newPassword))}
                     />
                   )}
@@ -607,6 +660,20 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                   )}
                 </button>
 
+                <button type="button" disabled={googleDisabled} onClick={handleGoogleSignIn} className={googleButton}>
+                  {submitting ? (
+                    <>
+                      {spinner}
+                      <span>{t.signingGoogleBtn}</span>
+                    </>
+                  ) : (
+                    <>
+                      <GoogleMark />
+                      <span>{t.googleBtn}</span>
+                    </>
+                  )}
+                </button>
+
                 {onCancel && (
                   <div className="border-t border-slate-800/80 pt-4">
                     <button type="button" disabled={submitting} onClick={onCancel} className={guestButton}>
@@ -620,7 +687,9 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
 
           {showOperatorAccess && (
             <div className="space-y-2">
-              <h3 className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Operator access</h3>
+              <h3 className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                {t.operatorAccessTitle}
+              </h3>
               <AdminAccessPanel />
             </div>
           )}
