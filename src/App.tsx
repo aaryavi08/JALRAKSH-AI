@@ -49,8 +49,7 @@ function Dashboard() {
     if (recovery) setActiveSection('signin');
   }, [recovery]);
 
-      if (!user || recovery) return;
-
+  useEffect(() => {
     let active = true;
     async function loadInitial() {
       try {
