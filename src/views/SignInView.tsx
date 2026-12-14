@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { AdminAccessPanel } from '../components/Common/AdminAccessPanel';
 import { useAuth } from '../components/Auth/AuthProvider';
 import { AuthError } from '../services/authService';
+import { useLanguage, type AppLang } from '../context/LanguageContext';
 
 interface SignInViewProps {
   /** Called once when the person is authenticated (after sign-in, or if already signed in). */
@@ -14,7 +15,7 @@ interface SignInViewProps {
 }
 
 type Mode = 'signin' | 'forgot';
-type Lang = 'EN' | 'HI' | 'TE';
+type Lang = AppLang;
 type Banner = { kind: 'error' | 'success'; text: string };
 interface FieldErrors {
   email?: string;
@@ -185,7 +186,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
   };
 
   const [mode, setMode] = useState<Mode>('signin');
-  const [lang, setLang] = useState<Lang>('EN');
+  const { lang, setLang } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberSession, setRememberSession] = useState(true);
