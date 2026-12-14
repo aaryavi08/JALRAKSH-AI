@@ -27,6 +27,7 @@ const COPY: Record<
     eyebrow: string;
     titleSignIn: string;
     subSignIn: string;
+    aiDisclaimer: string;
     titleForgot: string;
     subForgot: string;
     titleRecovery: string;
@@ -49,10 +50,11 @@ const COPY: Record<
   }
 > = {
   EN: {
-    tagline: "Safeguarding Hyderabad's urban lakes with satellite intelligence and real-time water monitoring.",
+    tagline: 'AI-powered urban lake observatory simulation for Hyderabad with generated map layers and telemetry.',
     eyebrow: 'SIGNINVIEW · STEWARD ACCESS',
     titleSignIn: 'Sign in to JalRaksh AI',
-    subSignIn: 'Monitor Hyderabad urban lake spread, encroachment watchlists, and field water quality.',
+    subSignIn: 'Explore AI-generated lake spread simulations, encroachment watchlists, map layers, and water telemetry.',
+    aiDisclaimer: 'AI-Generated Prototype Notice: All maps, boundaries, water quality metrics, and alerts are AI-generated / simulated for demonstration.',
     titleForgot: 'Reset your password',
     subForgot: 'Enter your account email and we will send a recovery link.',
     titleRecovery: 'Set a new password',
@@ -72,13 +74,14 @@ const COPY: Record<
     updatePassBtn: 'Update password',
     updatingPassBtn: 'Updating password…',
     footerNotice:
-      'Illustrative / Sample Dataset Notice: Lake extents, FTL spread percentages, NDWI, WQI, and telemetry metrics shown in this workspace are illustrative sample values for demonstration unless linked to live official sensors.',
+      'AI-Generated Data & Maps Notice: All maps, lake boundaries, FTL spread percentages, NDWI, WQI, and telemetry metrics in this workspace are AI-generated / simulated for demonstration purposes.',
   },
   HI: {
-    tagline: 'उपग्रह बुद्धिमत्ता और वास्तविक समय जल निगरानी के साथ हैदराबाद की शहरी झीलों की सुरक्षा।',
+    tagline: 'एआई-जनरेटेड मैप लेयर्स और टेलीमेट्री के साथ हैदराबाद शहरी झील वेधशाला सिमुलेशन।',
     eyebrow: 'स्टीवर्ड एक्सेस · जलरक्ष एआई',
     titleSignIn: 'JalRaksh AI में साइन इन करें',
-    subSignIn: 'हैदराबाद की शहरी झीलों के फैलाव, अतिक्रमण निगरानी सूची और जल गुणवत्ता की निगरानी करें।',
+    subSignIn: 'एआई-जनरेटेड झील फैलाव सिमुलेशन, अतिक्रमण निगरानी सूची, मैप लेयर्स और जल टेलीमेट्री देखें।',
+    aiDisclaimer: 'एआई-जनरेटेड प्रोटोटाइप सूचना: सभी नक्शे, सीमाएं, जल गुणवत्ता डेटा और अलर्ट प्रदर्शन के लिए एआई-जनरेटेड / सिम्युलेटेड हैं।',
     titleForgot: 'अपना पासवर्ड रीसेट करें',
     subForgot: 'अपना खाता ईमेल दर्ज करें और हम आपको रिकवरी लिंक भेजेंगे।',
     titleRecovery: 'नया पासवर्ड सेट करें',
@@ -98,13 +101,14 @@ const COPY: Record<
     updatePassBtn: 'पासवर्ड अपडेट करें',
     updatingPassBtn: 'पासवर्ड अपडेट हो रहा है…',
     footerNotice:
-      'नमूना डेटासेट सूचना: इस कार्यक्षेत्र में दिखाए गए झील क्षेत्र, FTL प्रतिशत, NDWI, WQI और टेलीमेट्री मान प्रदर्शन के लिए उदाहरणात्मक नमूना मान हैं।',
+      'एआई-जनरेटेड डेटा और मैप सूचना: इस कार्यक्षेत्र के सभी नक्शे, झील सीमाएं, FTL प्रतिशत, NDWI, WQI और टेलीमेट्री मान प्रदर्शन के लिए एआई-जनरेटेड / सिम्युलेटेड हैं।',
   },
   TE: {
-    tagline: 'ఉపగ్రహ మేధస్సు మరియు రియల్-టైమ్ నీటి పర్యవేక్షణతో హైదరాబాద్ పట్టణ సరస్సుల సంరక్షణ.',
+    tagline: 'AI-రూపొందించిన మ్యాప్ లేయర్లు మరియు టెలిమెట్రీతో హైదరాబాద్ పట్టణ సరస్సుల సిమ్యులేషన్.',
     eyebrow: 'స్టీవార్డ్ యాక్సెస్ · జల్‌రక్ష్ AI',
     titleSignIn: 'JalRaksh AI లో సైన్ ఇన్ చేయండి',
-    subSignIn: 'హైదరాబాద్ పట్టణ సరస్సుల విస్తీర్ణం, ఆక్రమణల జాబితాలు మరియు నీటి నాణ్యతను పర్యవేక్షించండి.',
+    subSignIn: 'AI-రూపొందించిన సరస్సు విస్తీర్ణ సిమ్యులేషన్లు, ఆక్రమణ జాబితాలు, మ్యాప్‌లు మరియు నీటి టెలిమెట్రీని చూడండి.',
+    aiDisclaimer: 'AI-రూపొందించిన ప్రోటోటైప్ గమనిక: మ్యాప్‌లు, సరిహద్దులు, నీటి నాణ్యత డేటా మరియు అలర్ట్‌లు ప్రదర్శన కోసం AI ద్వారా రూపొందించబడినవి / సిమ్యులేటెడ్.',
     titleForgot: 'మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి',
     subForgot: 'మీ ఖాతా ఇమెయిల్ నమోదు చేయండి, మేము రికవరీ లింక్ పంపుతాము.',
     titleRecovery: 'కొత్త పాస్‌వర్డ్ సెట్ చేయండి',
@@ -124,7 +128,7 @@ const COPY: Record<
     updatePassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ చేయండి',
     updatingPassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ అవుతోంది…',
     footerNotice:
-      'నమూనా డేటాసెట్ గమనిక: ఈ వర్క్‌స్పేస్‌లో చూపబడిన సరస్సు విస్తీర్ణాలు, FTL శాతాలు, NDWI, WQI మరియు టెలిమెట్రీ కొలతలు ప్రదర్శన కోసం నమూనా విలువలు మాత్రమే.',
+      'AI-రూపొందించిన డేటా & మ్యాప్ గమనిక: ఈ వర్క్‌స్పేస్‌లోని అన్ని మ్యాప్‌లు, సరస్సు సరిహద్దులు, FTL శాతాలు, NDWI, WQI మరియు టెలిమెట్రీ విలువలు ప్రదర్శన కోసం AI ద్వారా రూపొందించబడినవి / సిమ్యులేటెడ్.',
   },
 };
 
@@ -393,6 +397,11 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
               <p className="text-sm leading-relaxed text-slate-400">
                 {recovery ? t.subRecovery : mode === 'forgot' ? t.subForgot : t.subSignIn}
               </p>
+              {mode === 'signin' && !recovery && (
+                <p className="rounded-md border border-cyan-500/20 bg-cyan-500/5 px-2.5 py-1.5 text-[11px] text-cyan-200/90">
+                  {t.aiDisclaimer}
+                </p>
+              )}
             </div>
 
             {!isConfigured && (
