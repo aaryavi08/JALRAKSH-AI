@@ -17,7 +17,7 @@ monitoredLakes: 'Monitored Lakes',
     haUnit: 'ha',
     documentedFtlSub: 'Sum of published HMDA / HMWSSB figures',
     liveProviders: 'Live Data Providers',
-    liveProvidersSub: 'STAC � Wayback � Overpass active',
+    liveProvidersSub: 'STAC · Wayback · Overpass active',
     trackedAlerts: 'Tracked Alerts & Observations',
     obsSuffix: 'obs',
     updatedPrefix: 'Updated',
@@ -118,7 +118,7 @@ export function OverviewView({
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-amber-300">
             {alerts.length}{' '}
             <span className="text-xs font-normal text-slate-400">
-              � {observations.length} {t.obsSuffix}
+              · {observations.length} {t.obsSuffix}
             </span>
           </div>
           <div className="mt-1 text-xs text-slate-400 truncate">
@@ -182,8 +182,8 @@ export function OverviewView({
             <div>
               <div className="text-slate-400">{t.coordinatesLabel}</div>
               <div className="font-mono tabular-nums text-slate-200 mt-0.5">
-                {selectedLake.coordinates.lat.toFixed(4)}� N,{' '}
-                {selectedLake.coordinates.lng.toFixed(4)}� E
+                {selectedLake.coordinates.lat.toFixed(4)}° N,{' '}
+                {selectedLake.coordinates.lng.toFixed(4)}° E
               </div>
             </div>
             <div>
@@ -270,9 +270,9 @@ export function OverviewView({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 text-xs text-slate-400">
                     <span className="font-medium text-slate-200">{alert.lakeName}</span>
-                    <span aria-hidden="true">�</span>
+                    <span aria-hidden="true">→</span>
                     <span>{alert.category}</span>
-                    <span aria-hidden="true">�</span>
+                    <span aria-hidden="true">→</span>
                     <span className="font-mono tabular-nums">{alert.detectionDate}</span>
                   </div>
                   <div className="text-sm text-slate-200 mt-0.5 truncate">{alert.title}</div>
