@@ -1,6 +1,5 @@
 import { Download, FileText, Printer } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useLanguage } from '../context/LanguageContext';
 import { SectionHeader } from '../components/Common/ProvenanceNote';
 import type {
   EncroachmentObservation,
@@ -30,7 +29,6 @@ export function ReportsAnalyticsView({
   alerts,
   providers,
 }: ReportsAnalyticsViewProps) {
-  const { lang } = useLanguage();
   const [comparedIds, setComparedIds] = useState<string[]>([
     'hussain-sagar',
     'durgam-cheruvu',
@@ -163,7 +161,7 @@ export function ReportsAnalyticsView({
     const payload = {
       generatedAt: new Date().toISOString(),
       scope: reportScope,
-      language: lang,
+      language: 'EN',
       providers: providers.map((p) => ({ name: p.name, mode: p.mode })),
       lakes:
         reportScope === 'individual-lake'
@@ -329,7 +327,7 @@ export function ReportsAnalyticsView({
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#131C2B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40"
             >
               <Printer className="h-3.5 w-3.5" />
-              <span>{lang === 'HI' ? 'Print / Save PDF (HI)' : lang === 'TE' ? 'Print / Save PDF (TE)' : 'Print / Save PDF'}</span>
+              <span>{'Print / Save PDF'}</span>
             </button>
             <button
               type="button"
@@ -337,7 +335,7 @@ export function ReportsAnalyticsView({
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#131C2B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40"
             >
               <FileText className="h-3.5 w-3.5" />
-              <span>{lang === 'HI' ? 'Export Markdown (HI)' : lang === 'TE' ? 'Export Markdown (TE)' : 'Export Markdown'}</span>
+              <span>{'Export Markdown'}</span>
             </button>
             <button
               type="button"
@@ -345,7 +343,7 @@ export function ReportsAnalyticsView({
               className="inline-flex items-center gap-1.5 rounded-md bg-cyan-500/15 border border-cyan-500/40 px-3.5 py-2 text-xs font-medium text-cyan-200 hover:bg-cyan-500/25"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>{lang === 'HI' ? 'Export JSON (HI)' : lang === 'TE' ? 'Export JSON (TE)' : 'Export JSON'}</span>
+              <span>{'Export JSON'}</span>
             </button>
           </div>
         </div>

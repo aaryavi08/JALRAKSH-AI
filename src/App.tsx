@@ -11,7 +11,6 @@ import type {
   ProviderStatusItem,
 } from './types/jalraksh';
 import { AuthGate } from './components/Auth/AuthGate';
-import { LanguageProvider } from './context/LanguageContext';
 import { useAuth } from './components/Auth/AuthProvider';
 import { AlertsView } from './views/AlertsView';
 import { EncroachmentView } from './views/EncroachmentView';
@@ -255,10 +254,8 @@ function Dashboard() {
 /** The whole dashboard sits behind the sign-in gate (it steps aside when sign-in is not configured). */
 export default function App() {
   return (
-    <LanguageProvider>
-      <AuthGate>
+    <AuthGate>
       <Dashboard />
     </AuthGate>
-    </LanguageProvider>
   );
 }

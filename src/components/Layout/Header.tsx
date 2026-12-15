@@ -1,6 +1,5 @@
 import { Menu, FileDown } from 'lucide-react';
 import { AccountControl } from '../Auth/AccountControl';
-import { useLanguage, type AppLang } from '../../context/LanguageContext';
 import type { LakeRecord, NavSection } from '../../types/jalraksh';
 
 interface HeaderProps {
@@ -13,9 +12,8 @@ interface HeaderProps {
   onOpenSignIn: () => void;
 }
 
-const SECTION_TITLES: Record<AppLang, Record<NavSection, string>> = {
-  EN: {
-    overview: 'Overview',
+const SECTION_TITLES: Record<NavSection, string> = {
+overview: 'Overview',
     directory: 'Hyderabad Lake Directory',
     satellite: 'Satellite Monitoring',
     comparison: 'Historical Satellite Comparison',
@@ -24,35 +22,10 @@ const SECTION_TITLES: Record<AppLang, Record<NavSection, string>> = {
     profile: 'Lake Profile',
     reports: 'Reports & Multi-Lake Analytics',
     signin: 'Sign In',
-  },
-  HI: {
-    overview: 'अवलोकन',
-    directory: 'हैदराबाद झील निर्देशिका',
-    satellite: 'उपग्रह निगरानी',
-    comparison: 'ऐतिहासिक उपग्रह तुलना',
-    encroachment: 'अतिक्रमण और भूमि-उपयोग पहचान',
-    alerts: 'पर्यावरण अलर्ट',
-    profile: 'झील प्रोफ़ाइल',
-    reports: 'रिपोर्ट और बहु-झील विश्लेषण',
-    signin: 'साइन इन',
-  },
-  TE: {
-    overview: 'అవలోకనం',
-    directory: 'హైదరాబాద్ సరస్సుల డైరెక్టరీ',
-    satellite: 'ఉపగ్రహ పర్యవేక్షణ',
-    comparison: 'చారిత్రక ఉపగ్రహ పోలిక',
-    encroachment: 'ఆక్రమణ & భూ-వినియోగ గుర్తింపు',
-    alerts: 'పర్యావరణ హెచ్చరికలు',
-    profile: 'సరస్సు వివరాలు',
-    reports: 'నివేదికలు & బహుళ-సరస్సు విశ్లేషణ',
-    signin: 'సైన్ ఇన్',
-  },
 };
 
-const UI_LABELS: Record<AppLang, { basin: string; report: string }> = {
-  EN: { basin: 'Hyderabad Basin', report: 'Generate Report' },
-  HI: { basin: 'हैदराबाद बेसिन', report: 'रिपोर्ट बनाएं' },
-  TE: { basin: 'హైదరాబాద్ బేసిన్', report: 'నివేదిక రూపొందించండి' },
+const UI_LABELS: { basin: string; report: string } = {
+basin: 'Hyderabad Basin', report: 'Generate Report'
 };
 
 export function Header({
@@ -64,8 +37,7 @@ export function Header({
   onGoToReports,
   onOpenSignIn,
 }: HeaderProps) {
-  const { lang, setLang } = useLanguage();
-  const t = UI_LABELS[lang];
+  const t = UI_LABELS;
   return (
     <header className="h-16 shrink-0 border-b border-slate-800/80 bg-[#090E17]/95 px-4 lg:px-6 flex items-center justify-between gap-4 no-print">
       <div className="flex items-center gap-3 min-w-0">
@@ -82,7 +54,7 @@ export function Header({
           <span className="text-slate-400 hidden sm:inline whitespace-nowrap">{t.basin}</span>
           <span className="text-slate-600 hidden sm:inline" aria-hidden="true">/</span>
           <h1 className="font-display font-semibold text-slate-100 truncate">
-            {SECTION_TITLES[lang][activeSection]}
+            {SECTION_TITLES[activeSection]}
           </h1>
           <span className="text-slate-600 hidden md:inline" aria-hidden="true">·</span>
           <span className="hidden md:inline font-mono text-xs text-cyan-300/90 truncate max-w-[200px]">
@@ -92,18 +64,6 @@ export function Header({
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0">
-        <div className="hidden xl:flex items-center gap-1" role="group" aria-label="Language selector">
-          {(['EN', 'HI', 'TE'] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => setLang(code)}
-              className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${lang === code ? 'bg-[#06B6D4] text-slate-950 font-semibold' : 'border border-slate-800 bg-[#0E1520] text-slate-300 hover:text-white'}`}
-            >
-              {code === 'EN' ? 'EN' : code === 'HI' ? 'हिन्दी' : 'తెలుగు'}
-            </button>
-          ))}
-        </div>
 
         <label className="sr-only" htmlFor="global-lake-selector">Active Lake</label>
         <select

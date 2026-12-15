@@ -3,7 +3,6 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { AdminAccessPanel } from '../components/Common/AdminAccessPanel';
 import { useAuth } from '../components/Auth/AuthProvider';
 import { AuthError } from '../services/authService';
-import { useLanguage, type AppLang } from '../context/LanguageContext';
 
 interface SignInViewProps {
   /** Called once when the person is authenticated (after sign-in, or if already signed in). */
@@ -15,7 +14,6 @@ interface SignInViewProps {
 }
 
 type Mode = 'signin' | 'forgot';
-type Lang = AppLang;
 type Banner = { kind: 'error' | 'success'; text: string };
 interface FieldErrors {
   email?: string;
@@ -24,41 +22,8 @@ interface FieldErrors {
   confirmPassword?: string;
 }
 
-const COPY: Record<
-  Lang,
-  {
-    tagline: string;
-    eyebrow: string;
-    titleSignIn: string;
-    subSignIn: string;
-    titleForgot: string;
-    subForgot: string;
-    titleRecovery: string;
-    subRecovery: string;
-    notConfiguredNotice: string;
-    emailLabel: string;
-    passwordLabel: string;
-    rememberSession: string;
-    forgotPassword: string;
-    signInBtn: string;
-    signingInBtn: string;
-    googleBtn: string;
-    signingGoogleBtn: string;
-    guestBtn: string;
-    sendResetBtn: string;
-    sendingResetBtn: string;
-    backToSignIn: string;
-    newPassLabel: string;
-    newPassPlaceholder: string;
-    confirmPassLabel: string;
-    updatePassBtn: string;
-    updatingPassBtn: string;
-    operatorAccessTitle: string;
-    footerNotice: string;
-  }
-> = {
-  EN: {
-    tagline: "Safeguarding Hyderabad's urban lakes with satellite intelligence and real-time water monitoring.",
+const COPY = {
+  tagline: "Safeguarding Hyderabad's urban lakes with satellite intelligence and real-time water monitoring.",
     eyebrow: 'SIGNINVIEW · STEWARD ACCESS',
     titleSignIn: 'Sign in to JalRaksh AI',
     subSignIn: 'Monitor Hyderabad urban lake spread, encroachment watchlists, and field water quality.',
@@ -88,71 +53,6 @@ const COPY: Record<
     operatorAccessTitle: 'Operator access',
     footerNotice:
       'Hyderabad Lake Observatory Workspace · Lake extents, FTL spread, NDWI, WQI, and boundary telemetry.',
-  },
-  HI: {
-    tagline: 'उपग्रह बुद्धिमत्ता और वास्तविक समय जल निगरानी के साथ हैदराबाद की शहरी झीलों की सुरक्षा।',
-    eyebrow: 'स्टीवर्ड एक्सेस · जलरक्ष एआई',
-    titleSignIn: 'JalRaksh AI में साइन इन करें',
-    subSignIn: 'हैदराबाद की शहरी झीलों के फैलाव, अतिक्रमण निगरानी सूची और जल गुणवत्ता की निगरानी करें।',
-    titleForgot: 'अपना पासवर्ड रीसेट करें',
-    subForgot: 'अपना खाता ईमेल दर्ज करें और हम आपको रिकवरी लिंक भेजेंगे।',
-    titleRecovery: 'नया पासवर्ड सेट करें',
-    subRecovery: 'अपने JalRaksh AI स्टीवर्ड खाते के लिए नया पासवर्ड चुनें।',
-    notConfiguredNotice:
-      'इस डिप्लॉयमेंट पर खाता साइन-इन कॉन्फ़िगर नहीं है। डैशबोर्ड देखने के लिए नीचे डेमो / अतिथि प्रवेश का उपयोग करें।',
-    emailLabel: 'ईमेल पता',
-    passwordLabel: 'पासवर्ड',
-    rememberSession: 'इस सत्र को याद रखें',
-    forgotPassword: 'पासवर्ड भूल गए?',
-    signInBtn: 'साइन इन करें',
-    signingInBtn: 'साइन इन हो रहा है…',
-    googleBtn: 'Google से जारी रखें',
-    signingGoogleBtn: 'Google पर रीडायरेक्ट किया जा रहा है…',
-    guestBtn: 'डेमो / अतिथि प्रवेश (हैदराबाद स्टीवर्ड)',
-    sendResetBtn: 'रीसेट लिंक भेजें',
-    sendingResetBtn: 'रीसेट लिंक भेजा जा रहा है…',
-    backToSignIn: 'साइन इन पर वापस जाएं',
-    newPassLabel: 'नया पासवर्ड',
-    newPassPlaceholder: 'कम से कम 8 अक्षर',
-    confirmPassLabel: 'नए पासवर्ड की पुष्टि करें',
-    updatePassBtn: 'पासवर्ड अपडेट करें',
-    updatingPassBtn: 'पासवर्ड अपडेट हो रहा है…',
-    operatorAccessTitle: 'ऑपरेटर एक्सेस',
-    footerNotice:
-      'हैदराबाद झील वेधशाला कार्यक्षेत्र · झील क्षेत्र, FTL फैलाव, NDWI, WQI और सीमा टेलीमेट्री।',
-  },
-  TE: {
-    tagline: 'ఉపగ్రహ మేధస్సు మరియు రియల్-టైమ్ నీటి పర్యవేక్షణతో హైదరాబాద్ పట్టణ సరస్సుల సంరక్షణ.',
-    eyebrow: 'స్టీవార్డ్ యాక్సెస్ · జల్‌రక్ష్ AI',
-    titleSignIn: 'JalRaksh AI లో సైన్ ఇన్ చేయండి',
-    subSignIn: 'హైదరాబాద్ పట్టణ సరస్సుల విస్తీర్ణం, ఆక్రమణల జాబితాలు మరియు నీటి నాణ్యతను పర్యవేక్షించండి.',
-    titleForgot: 'మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి',
-    subForgot: 'మీ ఖాతా ఇమెయిల్ నమోదు చేయండి, మేము రికవరీ లింక్ పంపుతాము.',
-    titleRecovery: 'కొత్త పాస్‌వర్డ్ సెట్ చేయండి',
-    subRecovery: 'మీ JalRaksh AI స్టీవార్డ్ ఖాతా కోసం కొత్త పాస్‌వర్డ్‌ను ఎంచుకోండి.',
-    notConfiguredNotice:
-      'ఈ డిప్లాయ్‌మెంట్‌లో ఖాతా సైన్-ఇన్ కాన్ఫిగర్ చేయబడలేదు. డ్యాష్‌బోర్డ్ చూడటానికి క్రింద డెమో / గెస్ట్ యాక్సెస్ ఉపయోగించండి.',
-    emailLabel: 'ఇమెయిల్ చిరునామా',
-    passwordLabel: 'పాస్‌వర్డ్',
-    rememberSession: 'ఈ సెషన్‌ను గుర్తుంచుకోండి',
-    forgotPassword: 'పాస్‌వర్డ్ మర్చిపోయారా?',
-    signInBtn: 'సైన్ ఇన్ చేయండి',
-    signingInBtn: 'సైన్ ఇన్ అవుతోంది…',
-    googleBtn: 'Google తో కొనసాగించండి',
-    signingGoogleBtn: 'Google కు దారి మళ్లించబడుతోంది…',
-    guestBtn: 'డెమో / గెస్ట్ యాక్సెస్ (హైదరాబాద్ స్టీవార్డ్)',
-    sendResetBtn: 'రీసెట్ లింక్ పంపండి',
-    sendingResetBtn: 'రీసెట్ లింక్ పంపబడుతోంది…',
-    backToSignIn: 'సైన్ ఇన్‌కు తిరిగి వెళ్ళండి',
-    newPassLabel: 'కొత్త పాస్‌వర్డ్',
-    newPassPlaceholder: 'కనీసం 8 అక్షరాలు',
-    confirmPassLabel: 'కొత్త పాస్‌వర్డ్‌ను నిర్ధారించండి',
-    updatePassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ చేయండి',
-    updatingPassBtn: 'పాస్‌వర్డ్ అప్‌డేట్ అవుతోంది…',
-    operatorAccessTitle: 'ఆపరేటర్ యాక్సెస్',
-    footerNotice:
-      'హైదరాబాద్ సరస్సుల అబ్జర్వేటరీ వర్క్‌స్పేస్ · సరస్సు విస్తీర్ణం, FTL వ్యాప్తి, NDWI, WQI మరియు బౌండరీ టెలిమెట్రీ.',
-  },
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -235,18 +135,16 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
   };
 
   const [mode, setMode] = useState<Mode>('signin');
-  const { lang, setLang } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberSession, setRememberSession] = useState(true);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [rememberSession, setRememberSession] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<Banner | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const t = COPY[lang];
+  const t = COPY;
 
   const busyRef = useRef(false);
   const doneRef = useRef(false);
@@ -433,26 +331,6 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
             <p className="truncate text-xs sm:text-sm text-slate-400">{t.tagline}</p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Language selector">
-            {[
-              { code: 'EN' as const, label: 'EN' },
-              { code: 'HI' as const, label: 'हिन्दी' },
-              { code: 'TE' as const, label: 'తెలుగు' },
-            ].map((item) => (
-              <button
-                key={item.code}
-                type="button"
-                onClick={() => setLang(item.code)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  lang === item.code
-                    ? 'bg-[#06B6D4] text-slate-950 font-semibold'
-                    : 'border border-slate-800 bg-[#0D131F] text-slate-300 hover:border-slate-700 hover:text-white'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
         </div>
       </header>
 
