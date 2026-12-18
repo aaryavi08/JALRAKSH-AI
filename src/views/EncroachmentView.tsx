@@ -1,3 +1,4 @@
+import { BulletText } from '../components/Common/BulletText';
 import { CheckCircle2, Plus, ShieldAlert, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { AdminAccessPanel } from '../components/Common/AdminAccessPanel';
@@ -620,7 +621,7 @@ export function EncroachmentView({
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed">{obs.evidenceSummary}</p>
+                <BulletText text={obs.evidenceSummary} className="space-y-1 list-disc pl-4 text-xs text-slate-300 leading-relaxed" />
 
                 <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                   <div className="space-y-0.5">

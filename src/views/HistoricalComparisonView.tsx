@@ -637,12 +637,11 @@ export function HistoricalComparisonView({
           ))}
         </div>
 
-        <p className="text-xs text-slate-400 leading-relaxed">
-          Visual side-by-side and swipe comparison across real satellite imagery is active above.
-          Water-area, shoreline and vegetation metrics are <span className="text-slate-200">not computed</span>{' '}
-          in this version, so no numbers are shown rather than estimated ones. Public-data NDWI/MNDWI
-          analysis (no credentials needed) is planned for a later release.
-        </p>
+        <ul className="space-y-1 list-disc pl-4 text-xs text-slate-400 leading-relaxed">
+          <li>Visual side-by-side and swipe comparison across real satellite imagery is active above.</li>
+          <li>Water-area, shoreline and vegetation metrics are <span className="text-slate-200">not computed</span> in this version, so no numbers are shown rather than estimated ones.</li>
+          <li>Public-data NDWI/MNDWI analysis (no credentials needed) is planned for a later release.</li>
+        </ul>
       </div>
     </div>
   );

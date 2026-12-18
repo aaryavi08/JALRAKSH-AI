@@ -1,3 +1,4 @@
+import { BulletText } from '../components/Common/BulletText';
 import { ArrowRight, ExternalLink, Layers, RefreshCw } from 'lucide-react';
 import { SatelliteMap } from '../components/Map/SatelliteMap';
 import { StatusText } from '../components/Common/ProvenanceNote';

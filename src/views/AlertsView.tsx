@@ -1,3 +1,4 @@
+import { BulletText } from '../components/Common/BulletText';
 import { RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CitationBadge, SectionHeader, StatusText } from '../components/Common/ProvenanceNote';
@@ -183,7 +184,7 @@ export function AlertsView({
               />
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">{alert.evidence}</p>
+            <BulletText text={alert.evidence} className="space-y-1 list-disc pl-4 text-xs text-slate-300 leading-relaxed" />
 
             <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
               <div className="space-y-0.5">

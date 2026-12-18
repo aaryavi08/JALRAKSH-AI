@@ -1,3 +1,4 @@
+import { BulletText } from '../components/Common/BulletText';
 import { ArrowRight, ExternalLink, MapPin, Satellite } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AiLakeAnalystCard } from '../components/Common/AiLakeAnalystCard';
@@ -118,17 +119,17 @@ export function LakeProfileView({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs leading-relaxed">
               <div className="space-y-1">
                 <div className="text-slate-400 font-medium">Historical Background</div>
-                <p className="text-slate-300">{lake.historicalBackground}</p>
+                <BulletText text={lake.historicalBackground} className="space-y-1 list-disc pl-4 text-slate-300" />
               </div>
               <div className="space-y-1">
                 <div className="text-slate-400 font-medium">Origin & Significance</div>
-                <p className="text-slate-300">{lake.originAndSignificance}</p>
+                <BulletText text={lake.originAndSignificance} className="space-y-1 list-disc pl-4 text-slate-300" />
               </div>
             </div>
 
             <div className="text-xs leading-relaxed pt-1">
               <div className="text-slate-400 font-medium">Geographical Details</div>
-              <p className="text-slate-300 mt-1">{lake.geographicalDetails}</p>
+              <BulletText text={lake.geographicalDetails} className="space-y-1 list-disc pl-4 text-slate-300 mt-1" />
             </div>
           </section>
 
@@ -140,15 +141,15 @@ export function LakeProfileView({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
               <div>
                 <div className="text-slate-400 font-medium">Water-Spread Observations</div>
-                <p className="text-slate-300 mt-1">{lake.environmentalStatus.waterSpreadNotes}</p>
+                <BulletText text={lake.environmentalStatus.waterSpreadNotes} className="space-y-1 list-disc pl-4 text-slate-300 mt-1" />
               </div>
               <div>
                 <div className="text-slate-400 font-medium">Historical Trends</div>
-                <p className="text-slate-300 mt-1">{lake.environmentalStatus.historicalTrends}</p>
+                <BulletText text={lake.environmentalStatus.historicalTrends} className="space-y-1 list-disc pl-4 text-slate-300 mt-1" />
               </div>
               <div>
                 <div className="text-slate-400 font-medium">Vegetation Condition</div>
-                <p className="text-slate-300 mt-1">{lake.environmentalStatus.vegetationCondition}</p>
+                <BulletText text={lake.environmentalStatus.vegetationCondition} className="space-y-1 list-disc pl-4 text-slate-300 mt-1" />
               </div>
               <div>
                 <div className="text-slate-400 font-medium">Surrounding Development</div>
@@ -210,7 +211,7 @@ export function LakeProfileView({
               </div>
             </div>
 
-            <p className="text-xs text-slate-400">{lake.ftlStatus.notes}</p>
+            <BulletText text={lake.ftlStatus.notes} className="space-y-1 list-disc pl-4 text-xs text-slate-400" />
 
             {lakeObservations.length > 0 ? (
               <div className="divide-y divide-slate-800/70 pt-2 border-t border-slate-800/80">
@@ -230,7 +231,7 @@ export function LakeProfileView({
                         label={obs.classification}
                       />
                     </div>
-                    <p className="text-slate-400">{obs.evidenceSummary}</p>
+                    <BulletText text={obs.evidenceSummary} className="space-y-1 list-disc pl-4 text-slate-400" />
                     <div className="text-[11px] text-slate-500">
                       Observed {obs.observationDate} · Source: {obs.supportingSource} · Status:{' '}
                       {obs.verificationStatus}

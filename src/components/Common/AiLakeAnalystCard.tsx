@@ -1,3 +1,4 @@
+import { BulletText } from './BulletText';
 import { AlertTriangle, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api';
@@ -136,7 +137,7 @@ export function AiLakeAnalystCard({ lakeId, lakeName }: AiLakeAnalystCardProps) 
 
           <div>
             <div className="text-slate-400 font-medium mb-1">Summary</div>
-            <p className="text-slate-200">{analysis.summary}</p>
+            <BulletText text={analysis.summary} className="space-y-1 list-disc pl-4 text-slate-200" />
           </div>
 
           <div>
@@ -144,9 +145,9 @@ export function AiLakeAnalystCard({ lakeId, lakeName }: AiLakeAnalystCardProps) 
               Water-Spread Trend:{' '}
               <span className="text-cyan-300">{TREND_LABEL[analysis.waterSpreadTrend.direction]}</span>
             </div>
-            <p className="text-slate-300">{analysis.waterSpreadTrend.description}</p>
+            <BulletText text={analysis.waterSpreadTrend.description} className="space-y-1 list-disc pl-4 text-slate-300" />
             {analysis.waterSpreadTrend.seasonalContext && (
-              <p className="text-slate-400 mt-1">{analysis.waterSpreadTrend.seasonalContext}</p>
+              <BulletText text={analysis.waterSpreadTrend.seasonalContext} className="space-y-1 list-disc pl-4 text-slate-400 mt-1" />
             )}
           </div>
 
@@ -164,7 +165,7 @@ export function AiLakeAnalystCard({ lakeId, lakeName }: AiLakeAnalystCardProps) 
                         {r.severity}
                       </span>
                     </div>
-                    <p className="text-slate-400 mt-0.5">{r.evidence}</p>
+                    <BulletText text={r.evidence} className="space-y-1 list-disc pl-4 text-slate-400 mt-0.5" />
                   </li>
                 ))}
               </ul>
@@ -182,7 +183,7 @@ export function AiLakeAnalystCard({ lakeId, lakeName }: AiLakeAnalystCardProps) 
 
           <div>
             <div className="text-slate-400 font-medium mb-1">Confidence &amp; Data Limits</div>
-            <p className="text-slate-300">{analysis.dataConfidence.reason}</p>
+            <BulletText text={analysis.dataConfidence.reason} className="space-y-1 list-disc pl-4 text-slate-300" />
             {analysis.dataLimitations.length > 0 && (
               <ul className="list-disc pl-4 mt-1 space-y-0.5 text-amber-200/90">
                 {analysis.dataLimitations.map((l, i) => (
