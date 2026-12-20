@@ -159,7 +159,7 @@ export function EncroachmentView({
       const parsed = JSON.parse(ftlGeojsonText) as GeoJSON.FeatureCollection;
       const saved = await api.uploadFtlBoundary(lake.id, parsed, ftlSourceLabel, ftlSourceUrl);
       onBoundaryUpdated(saved);
-      setFtlSuccess(`Loaded official FTL boundary overlay for ${lake.name}.`);
+      setFtlSuccess(`Loaded official edge map for ${lake.name}.`);
       setFtlGeojsonText('');
       setFtlSourceUrl('');
     } catch (err) {
