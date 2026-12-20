@@ -235,7 +235,7 @@ export function HistoricalComparisonView({
     sourceLabel:
       waybackStatus === 'loading'
         ? 'Loading past map dates'
-        : 'Esri Wayback catalog could not be loaded. Try again later or use Landsat / Sentinel-2.',
+        : 'Past map archive could not load. Try again later or use Landsat / Sentinel-2.',
     tileUrl: null,
     attribution: 'Past Map Archive',
   });

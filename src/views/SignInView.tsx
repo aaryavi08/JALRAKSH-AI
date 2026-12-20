@@ -52,7 +52,7 @@ const COPY = {
     updatingPassBtn: 'Updating password…',
     operatorAccessTitle: 'Operator access',
     footerNotice:
-      'Hyderabad Lake Observatory Workspace · Lake extents, FTL spread, NDWI, WQI, and boundary telemetry.',
+      'Hyderabad Lake Observatory Workspace · Lake areas, edge changes, water, WQI, and boundary telemetry.',
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

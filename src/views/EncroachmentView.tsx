@@ -187,7 +187,7 @@ export function EncroachmentView({
     <div className="space-y-6">
       <SectionHeader
         title="Encroachment & Land-Use Change Detection"
-        subtitle="Evidence-based tracking around lake perimeters and FTL buffers. Land-use changes are never labeled illegal encroachment without supporting legal or official HMDA/Revenue evidence."
+        subtitle="Evidence-based tracking around lake edges and buffer fers. Land-use changes are never labeled illegal encroachment without supporting legal or official HMDA/Revenue evidence."
         action={
           <div className={`flex flex-wrap items-center gap-2 ${isAdmin ? '' : 'hidden'}`}>
             <button
@@ -199,7 +199,7 @@ export function EncroachmentView({
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#0E1520] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40"
             >
               <Upload className="h-3.5 w-3.5" />
-              <span>Import FTL GeoJSON</span>
+              <span>Import Edge Map</span>
             </button>
             <button
               type="button"
@@ -229,7 +229,7 @@ export function EncroachmentView({
         >
           <div className="flex items-center justify-between">
             <h3 className="font-display text-sm font-semibold text-slate-100">
-              Import Official FTL GeoJSON Boundary for {lake.name}
+              Import Official Edge Map for {lake.name}
             </h3>
             <input
               type="file"
@@ -265,7 +265,7 @@ export function EncroachmentView({
                 onChange={(e) => setFtlSourceUrl(e.target.value)}
                 required
                 pattern="https://.*"
-                placeholder="https://… link to the official FTL publication"
+                placeholder="https://… link to the official edge record"
                 className="w-full h-9 rounded border border-slate-700 bg-[#090E17] px-3 text-xs text-slate-200"
               />
             </div>
@@ -289,7 +289,7 @@ export function EncroachmentView({
 
           <div>
             <label className="block text-xs text-slate-400 mb-1">
-              GeoJSON FeatureCollection Payload
+              Boundary Map JSON
             </label>
             <textarea
               rows={4}
@@ -316,7 +316,7 @@ export function EncroachmentView({
               type="submit"
               className="rounded-md bg-cyan-500/20 border border-cyan-500/40 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-500/30"
             >
-              Save FTL Overlay
+              Save Edge Overlay
             </button>
           </div>
         </form>
@@ -534,7 +534,7 @@ export function EncroachmentView({
               </li>
               <li>
                 <span className="text-amber-300 font-medium">Potential encroachment:</span>{' '}
-                Change intersecting buffer/OSM margin requiring revenue/FTL survey.
+                Change near buffer or map edge needing revenue or edge survey.
               </li>
               <li>
                 <span className="text-rose-300 font-medium">Officially documented encroachment:</span>{' '}
@@ -542,7 +542,7 @@ export function EncroachmentView({
               </li>
               <li>
                 <span className="text-emerald-300 font-medium">Verified encroachment:</span>{' '}
-                Confirmed against official cadastral FTL shapefile & field inspection.
+                Confirmed against official land-edge map & field inspection.
               </li>
             </ul>
           </div>

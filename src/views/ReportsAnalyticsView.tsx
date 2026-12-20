@@ -160,7 +160,7 @@ export function ReportsAnalyticsView({
               Multi-Lake Environmental Comparison
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Select two or more lakes to compare documented FTL surface area, logged observations, and active alerts.
+              Select two or more lakes to compare documented edge areaa, logged observations, and active alerts.
             </p>
           </div>
           <span className="font-mono text-xs text-cyan-300 tabular-nums">
@@ -219,7 +219,7 @@ export function ReportsAnalyticsView({
           <p className="text-[11px] text-slate-500">
             Note: Osman Sagar (4,600 ha) and Himayat Sagar (3,400 ha) are major drinking-water
             reservoirs; urban tanks range from 14–570 ha. Rankings are omitted where comparable
-            pixel-derived NDWI/NDVI time series are not yet configured.
+            pixel-based water and greenery trends are not set up yet.
           </p>
         </div>
 

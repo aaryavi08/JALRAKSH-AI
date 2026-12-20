@@ -166,11 +166,11 @@ export function LakeProfileView({
             </div>
           </section>
 
-          {/* 4. Encroachment & FTL Monitoring */}
+          {/* 4. Encroachment & Edge Monitoring */}
           <section className="rounded-lg border border-slate-800 bg-[#0E1520] p-5 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
               <h3 className="font-display text-base font-semibold text-slate-100">
-                3. Encroachment & FTL Boundary Monitoring
+                3. Encroachment & Edge Monitoring
               </h3>
               <button
                 type="button"
@@ -183,7 +183,7 @@ export function LakeProfileView({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <div className="text-slate-400">FTL Notification Status</div>
+                <div className="text-slate-400">Edge Notice Status</div>
                 <div className="mt-1">
                   <StatusText
                     tone={lake.ftlStatus.notified === 'Yes' ? 'verified' : 'caution'}
@@ -192,7 +192,7 @@ export function LakeProfileView({
                 </div>
               </div>
               <div>
-                <div className="text-slate-400">FTL Benchmark Elevation</div>
+                <div className="text-slate-400">Edge Height Reference</div>
                 <div className="font-mono tabular-nums text-slate-200 mt-1">
                   {lake.ftlStatus.ftlElevationMeters
                     ? `+${lake.ftlStatus.ftlElevationMeters} m MSL`
@@ -203,7 +203,7 @@ export function LakeProfileView({
                 <div className="text-slate-400">Active GIS Boundary</div>
                 <div className="text-slate-200 mt-1">
                   {boundary?.isOfficialFtl
-                    ? 'Official FTL GeoJSON'
+                    ? 'Official Edge Map'
                     : boundary?.sourceType === 'osm_verified'
                     ? 'OSM Waterbody Polygon'
                     : 'Bounding Box Fallback'}
@@ -242,7 +242,7 @@ export function LakeProfileView({
             ) : (
               <div className="text-xs text-slate-400 pt-2 border-t border-slate-800/80">
                 No encroachment observations currently logged for {lake.name}. Use Encroachment
-                Detection to log evidence or upload an official FTL shapefile.
+                Detection to log evidence or upload an official boundary file.
               </div>
             )}
           </section>
@@ -350,7 +350,7 @@ export function LakeProfileView({
                 Recent Cloud-Filtered Scenes ({recentScenes.length})
               </div>
               {loadingScenes ? (
-                <div className="text-xs text-slate-400 py-3">Querying STAC archives...</div>
+                <div className="text-xs text-slate-400 py-3">Checking satellite archives...</div>
               ) : recentScenes.length === 0 ? (
                 <div className="text-xs text-slate-400 py-3">
                   No scenes returned in default 30% cloud filter. Open Satellite Monitoring to
