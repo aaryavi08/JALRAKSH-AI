@@ -69,82 +69,40 @@ export function ReportsAnalyticsView({
     if (reportScope === 'individual-lake') {
       const lakeObs = observations.filter((o) => o.lakeId === targetReportLake.id);
       const lakeAlerts = alerts.filter((a) => a.lakeId === targetReportLake.id);
-      return (
-        header +
-        `## Lake Profile: ${targetReportLake.name}\n` +
-        `- Location: ${targetReportLake.location} (${targetReportLake.mandalDistrict})\n` +
-        `- Basin: ${targetReportLake.basinZone}\n` +
-        `- Coordinates: ${targetReportLake.coordinates.lat}, ${targetReportLake.coordinates.lng}\n` +
-        `- Documented Surface Area: ${targetReportLake.documentedSurfaceAreaHa ?? 'Pending'} ha (${targetReportLake.documentedAreaSource})\n` +
-        `- FTL Status: ${targetReportLake.ftlStatus.notified} — ${targetReportLake.ftlStatus.notes}\n\n` +
-        `### Historical & Geographical Context\n${targetReportLake.historicalBackground}\n\n${targetReportLake.geographicalDetails}\n\n` +
-        `### Environmental Status & Pollution Issues\n${targetReportLake.environmentalStatus.knownPollutionIssues}\n\n` +
-        `### Logged Observations (${lakeObs.length})\n` +
-        (lakeObs.length
-          ? lakeObs
-              .map(
-                (o) =>
-                  `- [${o.observationDate}] ${o.changeCategory} (${o.classification} · ${o.verificationStatus}): ${o.evidenceSummary} [Source: ${o.supportingSource}]`
-              )
-              .join('\n')
-          : '- None logged.') +
-        `\n\n### Environmental Alerts (${lakeAlerts.length})\n` +
-        (lakeAlerts.length
-          ? lakeAlerts
-              .map(
-                (a) =>
-                  `- [${a.detectionDate}] ${a.title} (${a.verificationStatus}): ${a.evidence} [Source: ${a.source}]`
-              )
-              .join('\n')
-          : '- None active.') +
-        `\n\n### Official References\n` +
-        targetReportLake.officialReferences
-          .map((r) => `- ${r.title} (${r.institution}, ${r.year}): ${r.url}`)
-          .join('\n') +
-        `\n\n### Methodology & Limitations\n- Satellite metadata queried via public STAC catalogs (Landsat C2 L2 & Sentinel-2 L2A).\n- Automated pixel-level NDWI/MNDWI water-area calculation requires Copernicus CDSE or Google Earth Engine credentials.\n`
-      );
+      return header + [
+        "## " + targetReportLake.name + " Brief",
+        "- Area: " + (targetReportLake.documentedSurfaceAreaHa ?? "Pending") + " ha",
+        "- Edge status: " + targetReportLake.ftlStatus.notified,
+        "- Basin: " + targetReportLake.basinZone,
+        "- Logged checks: " + lakeObs.length + " · Active alerts: " + lakeAlerts.length,
+        "### Key Notes",
+        "- Edge note: " + shortLine(targetReportLake.ftlStatus.notes),
+        "- Main issue: " + shortLine(targetReportLake.environmentalStatus.knownPollutionIssues),
+        "### Limits",
+        "- Uses public satellite archives and logged field checks.",
+        "- Unverified items stay flagged until reviewed.",
+      ].join("\n");
     }
-
-    if (reportScope === 'multi-lake-comparison') {
-      return (
-        header +
-        `## Multi-Lake Comparison (${comparedLakes.length} Lakes)\n` +
-        comparedLakes
-          .map((l) => {
-            const obsCount = observations.filter((o) => o.lakeId === l.id).length;
-            const alertCount = alerts.filter((a) => a.lakeId === l.id).length;
-            return `- **${l.name}** (${l.basinZone}): Documented Area = ${l.documentedSurfaceAreaHa ?? 'N/A'} ha · FTL = ${l.ftlStatus.notified} · Observations = ${obsCount} · Alerts = ${alertCount}`;
-          })
-          .join('\n') +
-        `\n\n### Comparability & Limitations\n- Documented areas reflect published HMDA/HMWSSB FTL benchmarks and may represent different survey vintages.\n`
-      );
+    if (reportScope === "multi-lake-comparison") {
+      return header + [
+        "## Lake Comparison (" + comparedLakes.length + ")",
+        ...comparedLakes.map((l) => "- **" + l.name + "**: " + (l.documentedSurfaceAreaHa ?? "N/A") + " ha · Edge " + l.ftlStatus.notified),
+        "### Limits",
+        "- Survey dates vary across published records.",
+      ].join("\n");
     }
-
-    if (reportScope === 'encroachment-summary') {
-      return (
-        header +
-        `## Encroachment & Land-Use Change Observations (${observations.length})\n` +
-        observations
-          .map(
-            (o) =>
-              `- **${o.lakeName}** [${o.observationDate}] | ${o.classification} | ${o.verificationStatus}\n  Location: ${o.locationDescription} (${o.coordinates.lat}, ${o.coordinates.lng})\n  Evidence: ${o.evidenceSummary}\n  Source: ${o.supportingSource}`
-          )
-          .join('\n\n')
-      );
+    if (reportScope === "encroachment-summary") {
+      return header + [
+        "## Edge Changes (" + observations.length + ")",
+        ...observations.slice(0, 15).map((o) => "- **" + o.lakeName + "** (" + o.observationDate + "): " + o.classification + " · " + o.verificationStatus),
+      ].join("\n");
     }
-
-    return (
-      header +
-      `## Environmental Alerts Summary (${alerts.length})\n` +
-      alerts
-        .map(
-          (a) =>
-            `- **${a.lakeName}** [${a.detectionDate}] | ${a.category} | ${a.verificationStatus}\n  ${a.title}: ${a.evidence}\n  Source: ${a.source}`
-        )
-        .join('\n\n')
-    );
+    return header + [
+      "## Alerts (" + alerts.length + ")",
+      ...alerts.slice(0, 15).map((a) => "- **" + a.lakeName + "** (" + a.detectionDate + "): " + shortLine(a.title, 85) + " · " + a.verificationStatus),
+    ].join("\n");
   };
-
+  const shortLine = (v: string, max = 90) => v.replace(/\s+/g, " ").trim().slice(0, max);
   const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
