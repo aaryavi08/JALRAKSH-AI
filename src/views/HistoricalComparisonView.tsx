@@ -187,11 +187,11 @@ export function HistoricalComparisonView({
   const leftBase: ComparisonLayerSpec =
     imageryMode === 'wayback' && waybackA
       ? {
-          label: 'Older Satellite Image (Wayback)',
+          label: 'Older Map (Past Archive)',
           dateLabel: waybackA.date,
-          sourceLabel: `Esri World Imagery Wayback · Release #${waybackA.releaseNum}`,
+          sourceLabel: `Past Map Archive · Release #${waybackA.releaseNum}`,
           tileUrl: waybackA.tileUrl,
-          attribution: 'Esri Wayback',
+          attribution: 'Past Map Archive',
           maxNativeZoom: 18,
         }
       : {
@@ -199,9 +199,9 @@ export function HistoricalComparisonView({
           dateLabel: selectedSceneA ? selectedSceneA.dateFormatted : `${dateA} (No match)`,
           sourceLabel: selectedSceneA
             ? `${selectedSceneA.platform} (${selectedSceneA.collection}) · Cloud ${selectedSceneA.cloudCover ?? 'N/A'}% · ID ${selectedSceneA.id}`
-            : 'No cloud-filtered STAC scene in ±75 day window',
+            : 'No clear pass within ±75 days',
           tileUrl: selectedSceneA?.tileUrlTemplate || null,
-          attribution: selectedSceneA?.attribution || 'Planetary Computer STAC',
+          attribution: selectedSceneA?.attribution || 'Public Satellite Catalog',
           maxNativeZoom: selectedSceneA?.collection === 'landsat-c2-l2' ? 13 : 14,
           fallbackImageUrl: selectedSceneA?.previewUrl || null,
         };
@@ -209,11 +209,11 @@ export function HistoricalComparisonView({
   const rightBase: ComparisonLayerSpec =
     imageryMode === 'wayback' && waybackB
       ? {
-          label: 'Recent Satellite Image (Wayback)',
+          label: 'Recent Map (Past Archive)',
           dateLabel: waybackB.date,
-          sourceLabel: `Esri World Imagery Wayback · Release #${waybackB.releaseNum}`,
+          sourceLabel: `Past Map Archive · Release #${waybackB.releaseNum}`,
           tileUrl: waybackB.tileUrl,
-          attribution: 'Esri Wayback',
+          attribution: 'Past Map Archive',
           maxNativeZoom: 18,
         }
       : {
@@ -221,9 +221,9 @@ export function HistoricalComparisonView({
           dateLabel: selectedSceneB ? selectedSceneB.dateFormatted : `${dateB} (No match)`,
           sourceLabel: selectedSceneB
             ? `${selectedSceneB.platform} (${selectedSceneB.collection}) · Cloud ${selectedSceneB.cloudCover ?? 'N/A'}% · ID ${selectedSceneB.id}`
-            : 'No cloud-filtered STAC scene in ±75 day window',
+            : 'No clear pass within ±75 days',
           tileUrl: selectedSceneB?.tileUrlTemplate || null,
-          attribution: selectedSceneB?.attribution || 'Planetary Computer STAC',
+          attribution: selectedSceneB?.attribution || 'Public Satellite Catalog',
           maxNativeZoom: selectedSceneB?.collection === 'landsat-c2-l2' ? 13 : 14,
           fallbackImageUrl: selectedSceneB?.previewUrl || null,
         };
@@ -234,10 +234,10 @@ export function HistoricalComparisonView({
     dateLabel: waybackStatus === 'loading' ? 'Loading…' : 'Unavailable',
     sourceLabel:
       waybackStatus === 'loading'
-        ? 'Fetching Esri Wayback release catalog'
+        ? 'Loading past map dates'
         : 'Esri Wayback catalog could not be loaded. Try again later or use Landsat / Sentinel-2.',
     tileUrl: null,
-    attribution: 'Esri Wayback',
+    attribution: 'Past Map Archive',
   });
   const waybackNotReady = imageryMode === 'wayback' && (!waybackA || !waybackB);
   const leftSpec = waybackNotReady ? waybackMissing('Older Satellite Image (Wayback)') : leftBase;
@@ -305,7 +305,7 @@ export function HistoricalComparisonView({
                   : 'border-slate-700 text-slate-400 hover:text-slate-200'
               }`}
             >
-              Esri Wayback Archive (2014–2026)
+              Past Map Archive (2014–2026)
             </button>
           </div>
 
@@ -471,7 +471,7 @@ export function HistoricalComparisonView({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs text-cyan-300 font-medium mb-1.5">
-                Left Image · Older Wayback Release
+                Left · Older Archive Date
               </label>
               <select
                 value={waybackA?.releaseNum ?? ''}
@@ -490,7 +490,7 @@ export function HistoricalComparisonView({
             </div>
             <div>
               <label className="block text-xs text-teal-300 font-medium mb-1.5">
-                Right Image · Recent Wayback Release
+                Right · Recent Archive Date
               </label>
               <select
                 value={waybackB?.releaseNum ?? ''}
@@ -618,9 +618,9 @@ export function HistoricalComparisonView({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
           {[
-            { metric: 'Water Spread Area (NDWI / MNDWI)', unit: 'ha / % delta' },
+            { metric: 'Water Area (Water Index)', unit: 'ha / % change' },
             { metric: 'Shoreline Boundary Shift', unit: 'meters' },
-            { metric: 'Riparian & Aquatic Vegetation (NDVI)', unit: 'ha / index' },
+            { metric: 'Shoreline & Lake Plants (Greenery)', unit: 'ha / index' },
             { metric: 'Built-Up Area Expansion (NDBI)', unit: 'ha / % delta' },
             { metric: 'Surrounding Land-Use Conversion', unit: 'class matrix' },
           ].map((item) => (
@@ -640,7 +640,7 @@ export function HistoricalComparisonView({
         <ul className="space-y-1 list-disc pl-4 text-xs text-slate-400 leading-relaxed">
           <li>Visual side-by-side and swipe comparison across real satellite imagery is active above.</li>
           <li>Water-area, shoreline and vegetation metrics are <span className="text-slate-200">not computed</span> in this version, so no numbers are shown rather than estimated ones.</li>
-          <li>Public-data NDWI/MNDWI analysis (no credentials needed) is planned for a later release.</li>
+          <li>Public water-index checks (no sign-in needed) are planned for a later release.</li>
         </ul>
       </div>
     </div>

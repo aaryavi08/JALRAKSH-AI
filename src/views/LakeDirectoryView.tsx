@@ -45,7 +45,7 @@ export function LakeDirectoryView({
     <div className="space-y-6">
       <SectionHeader
         title="Hyderabad Lake Directory"
-        subtitle="Verified geospatial coordinates, historical context, FTL demarcation status, and conservation records across Hyderabad and surrounding urban mandals."
+        subtitle="Verified locations, history, edge status, and emarcation status, and conservation records across Hyderabad and surrounding urban mandals."
         action={
           <div className="flex items-center gap-1 p-1 rounded-md border border-slate-800 bg-[#0E1520]">
             <button
@@ -128,7 +128,7 @@ export function LakeDirectoryView({
                 <th className="py-3 px-4 font-medium">Basin / Zone</th>
                 <th className="py-3 px-4 font-medium">Coordinates</th>
                 <th className="py-3 px-4 font-medium text-right">Doc. Area (ha)</th>
-                <th className="py-3 px-4 font-medium">FTL Status</th>
+                <th className="py-3 px-4 font-medium">Edge Status</th>
                 <th className="py-3 px-4 font-medium text-right">Actions</th>
               </tr>
             </thead>
@@ -156,7 +156,7 @@ export function LakeDirectoryView({
                     <td className="py-3 px-4">
                       <StatusText
                         tone={lake.ftlStatus.notified === 'Yes' ? 'verified' : 'caution'}
-                        label={`FTL: ${lake.ftlStatus.notified}`}
+                        label={`Edge: ${lake.ftlStatus.notified}`}
                       />
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap space-x-3">
@@ -232,7 +232,7 @@ export function LakeDirectoryView({
                     </span>
                     <StatusText
                       tone={lake.ftlStatus.notified === 'Yes' ? 'verified' : 'caution'}
-                      label={`FTL: ${lake.ftlStatus.notified}`}
+                      label={`Edge: ${lake.ftlStatus.notified}`}
                     />
                   </div>
 

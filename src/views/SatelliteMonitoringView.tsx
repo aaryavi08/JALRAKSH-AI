@@ -96,7 +96,7 @@ export function SatelliteMonitoringView({
     <div className="space-y-6">
       <SectionHeader
         title={`Satellite Monitoring · ${lake.name}`}
-        subtitle="Live STAC queries against USGS/NASA Landsat Collection 2 (from 1984/2000s) and Copernicus Sentinel-2 L2A (from 2015) plus Esri World Imagery Wayback historical layers."
+        subtitle="Live satellite catalog checks against USGS/NASA Landsat (from 1984/2000s) and Copernicus Sentinel-2 L2A (from 2015) plus Esri World Imagery Wayback historical layers."
         action={
           <button
             type="button"
@@ -105,7 +105,7 @@ export function SatelliteMonitoringView({
             className="inline-flex items-center gap-2 rounded-md bg-cyan-500/15 border border-cyan-500/35 px-3.5 py-2 text-xs font-medium text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loadingScenes ? 'animate-spin' : ''}`} />
-            <span>{loadingScenes ? 'Querying STAC...' : 'Query Live Catalog'}</span>
+            <span>{loadingScenes ? 'Checking catalog...' : 'Check Catalog'}</span>
           </button>
         }
       />
@@ -191,8 +191,8 @@ export function SatelliteMonitoringView({
               {(
                 [
                   { id: 'esri-current', label: 'Current Satellite' },
-                  { id: 'esri-wayback', label: 'Esri Wayback Date' },
-                  { id: 'stac-scene', label: 'Selected STAC Scene' },
+                  { id: 'esri-wayback', label: 'Past Map Date' },
+                  { id: 'stac-scene', label: 'Selected Pass' },
                   { id: 'osm-topo', label: 'OSM Reference' },
                 ] as const
               ).map((mode) => (
@@ -219,7 +219,7 @@ export function SatelliteMonitoringView({
                   const found = waybacks.find((w) => w.releaseNum === Number(e.target.value));
                   if (found) setSelectedWayback(found);
                 }}
-                aria-label="Esri Wayback historical date"
+                aria-label="Past map historical date"
                 className="h-8 rounded border border-slate-700 bg-[#090E17] px-2.5 font-mono text-xs text-slate-200"
               >
                 {waybacks.slice(0, 60).map((w) => (
@@ -272,7 +272,7 @@ export function SatelliteMonitoringView({
                   </div>
                 ) : (
                   <div className="h-36 rounded-md border border-slate-800 bg-[#090E17] flex items-center justify-center text-xs text-slate-400">
-                    Preview thumbnail unavailable for this STAC item
+                    Preview unavailable for this pass
                   </div>
                 )}
 
@@ -314,7 +314,7 @@ export function SatelliteMonitoringView({
                     rel="noreferrer"
                     className="mt-2 inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200"
                   >
-                    <span>Inspect raw STAC JSON</span>
+                    <span>View raw record</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
@@ -322,7 +322,7 @@ export function SatelliteMonitoringView({
             ) : (
               <div className="py-8 text-center text-xs text-slate-400">
                 {loadingScenes
-                  ? 'Querying Planetary Computer & Earth Search STAC...'
+                  ? 'Checking public satellite catalogs...'
                   : 'No cloud-filtered scenes found for the selected date range.'}
               </div>
             )}
@@ -331,10 +331,10 @@ export function SatelliteMonitoringView({
           {/* Spectral Processing Credentials Status */}
           <div className="rounded-lg border border-slate-800 bg-[#0E1520] p-4 space-y-2.5">
             <div className="text-xs font-semibold text-slate-200">
-              On-Demand NDWI / NDVI Pixel Computation
+              On-Demand Water & Greenery Checks
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              STAC scene discovery, true-color previews, and Esri Wayback tiles are active. Automated pixel-level NDWI/MNDWI/NDVI water-area extraction is not implemented yet. These integrations are listed for transparency:
+              Satellite pass search, true-color previews, and past map tiles are active. Automated pixel-level NDWI/MNDWI/NDVI water-area extraction is not implemented yet. These integrations are listed for transparency:
             </p>
             <div className="space-y-2 pt-1">
               {spectralProviders.map((sp) => (
