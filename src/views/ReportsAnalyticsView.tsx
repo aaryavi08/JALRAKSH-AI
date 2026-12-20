@@ -273,7 +273,7 @@ export function ReportsAnalyticsView({
                 <th className="py-2.5 px-3 font-medium">Lake</th>
                 <th className="py-2.5 px-3 font-medium">Basin</th>
                 <th className="py-2.5 px-3 font-medium text-right">Doc. Area</th>
-                <th className="py-2.5 px-3 font-medium">FTL Notified</th>
+                <th className="py-2.5 px-3 font-medium">Edge Status</th>
                 <th className="py-2.5 px-3 font-medium text-right">Observations</th>
                 <th className="py-2.5 px-3 font-medium text-right">Alerts</th>
                 <th className="py-2.5 px-3 font-medium">Primary Concern</th>
