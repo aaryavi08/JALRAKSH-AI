@@ -12,9 +12,18 @@ const PLAIN_TERMS: Record<string, string> = {
   Wayback: 'past map views',
 };
 
+function repairMojibake(s: string): string {
+  return s
+    .replaceAll('\u0393\u00C7\u00F6', ' - ')
+    .replaceAll('\u00CE\u201C\u00C7\u00A6\u00F6', ' - ')
+    .replaceAll('\u00E2\u20AC\u2014', ' - ')
+    .replaceAll('\u00E2\u20AC\u00A2', '');
+}
+
 function simplify(s: string): string {
   const terms = Object.keys(PLAIN_TERMS).join('|');
-  return s
+  const cleaned = repairMojibake(s);
+  return cleaned
     .replace(new RegExp('\\b(' + terms + ')\\b', 'g'), (m) => PLAIN_TERMS[m] ?? m)
     .replace(/\([^)]*\)/g, '')
     .replace(/\s+/g, ' ')
@@ -24,7 +33,7 @@ function simplify(s: string): string {
 export function toPoints(text: string): string[] {
   return text
     .split(/\n+|(?<=[.!?])\s+(?=[A-Z])|;\s+/)
-    .map((s) => simplify(s.replace(/^[•\-*]\s*/, '')))
+    .map((s) => simplify(s.replace(/^[\u2022\-*]\s*/, '')))
     .filter(Boolean)
     .map((pt) => (pt.length > 95 ? pt.slice(0, 92).trimEnd() + '...' : pt))
     .slice(0, 3);
