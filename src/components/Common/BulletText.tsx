@@ -4,14 +4,19 @@ const PLAIN_TERMS: Record<string, string> = {
   NDWI: 'water index',
   MNDWI: 'water index',
   NDVI: 'greenery index',
-  STAC: 'satellite catalog',
-  FTL: 'official lake boundary',
+  WQI: 'water quality score',
+  STAC: 'satellite archive',
+  FTL: 'official lake edge',
   L2A: 'processed satellite view',
+  GeoJSON: 'boundary map file',
+  Wayback: 'past map views',
 };
 
 function simplify(s: string): string {
+  const terms = Object.keys(PLAIN_TERMS).join('|');
   return s
-    .replace(/\b(NDWI|MNDWI|NDVI|STAC|FTL|L2A)\b/g, (m) => PLAIN_TERMS[m] ?? m)
+    .replace(new RegExp('\\b(' + terms + ')\\b', 'g'), (m) => PLAIN_TERMS[m] ?? m)
+    .replace(/\([^)]*\)/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -21,7 +26,8 @@ export function toPoints(text: string): string[] {
     .split(/\n+|(?<=[.!?])\s+(?=[A-Z])|;\s+/)
     .map((s) => simplify(s.replace(/^[•\-*]\s*/, '')))
     .filter(Boolean)
-    .slice(0, 5);
+    .map((pt) => (pt.length > 95 ? pt.slice(0, 92).trimEnd() + '...' : pt))
+    .slice(0, 3);
 }
 
 export const BulletText: React.FC<{ text?: string | null; className?: string }> = ({
