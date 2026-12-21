@@ -103,7 +103,7 @@ export function ReportsAnalyticsView({
       ...alerts.slice(0, 15).map((a) => "- **" + a.lakeName + "** (" + a.detectionDate + "): " + shortLine(a.title, 85) + " · " + a.verificationStatus),
     ].join("\n");
   };
-  const shortLine = (v: string, max = 90) => v.replace(/\s+/g, " ").trim().slice(0, max);
+  const shortLine = (v: string, _max?: number) => v.replace(/\s+/g, " ").trim();
   const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
