@@ -18,7 +18,7 @@ import type { EncroachmentObservation, EnvironmentalAlert } from '../../src/type
 export const SEED_CREATED_AT = '2026-12-07T00:00:00.000Z';
 
 const CLAIM = 'Unverified claim, no source link supplied: ';
-const NEEDS = 'Needs citation — ';
+const NEEDS = 'Needs citation - ';
 
 export const SEED_OBSERVATIONS: EncroachmentObservation[] = [
   {
