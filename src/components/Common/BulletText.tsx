@@ -35,7 +35,6 @@ export function toPoints(text: string): string[] {
     .split(/\n+|(?<=[.!?])\s+(?=[A-Z])|;\s+/)
     .map((s) => simplify(s.replace(/^[\u2022\-*]\s*/, '')))
     .filter(Boolean)
-    .map((pt) => (pt.length > 95 ? pt.slice(0, 92).trimEnd() + '...' : pt))
     .slice(0, 3);
 }
 
