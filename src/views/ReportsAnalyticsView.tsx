@@ -1,4 +1,5 @@
 import { Download, FileText, Printer } from 'lucide-react';
+import { jsPDF } from 'jspdf';
 import { useMemo, useState } from 'react';
 import { SectionHeader } from '../components/Common/ProvenanceNote';
 import type {
@@ -135,6 +136,24 @@ export function ReportsAnalyticsView({
       `jalraksh-report-${reportScope}.json`,
       'application/json'
     );
+  };
+
+  const handleDownloadPdf = () => {
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const text = buildMarkdownReport();
+    const lines = doc.splitTextToSize(text, 515);
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(9);
+    let y = 48;
+    for (const line of lines) {
+      if (y > 790) {
+        doc.addPage();
+        y = 48;
+      }
+      doc.text(line, 40, y);
+      y += 13;
+    }
+    doc.save(`jalraksh-report-${reportScope}.pdf`);
   };
 
   const handleDownloadMarkdown = () => {
@@ -281,11 +300,11 @@ export function ReportsAnalyticsView({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handleDownloadPdf}
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#131C2B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40"
             >
               <Printer className="h-3.5 w-3.5" />
-              <span>{'Print / Save PDF'}</span>
+              <span>{'Download PDF'}</span>
             </button>
             <button
               type="button"
