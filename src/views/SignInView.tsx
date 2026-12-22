@@ -24,13 +24,13 @@ interface FieldErrors {
 
 const COPY = {
   tagline: "Safeguarding Hyderabad's urban lakes with satellite intelligence and real-time water monitoring.",
-    eyebrow: 'SIGNINVIEW · STEWARD ACCESS',
+    eyebrow: '',
     titleSignIn: 'Sign in to JalRaksh AI',
     subSignIn: 'Monitor Hyderabad urban lake spread, encroachment watchlists, and field water quality.',
     titleForgot: 'Reset your password',
     subForgot: 'Enter your account email and we will send a recovery link.',
     titleRecovery: 'Set a new password',
-    subRecovery: 'Choose a new password for your JalRaksh AI steward account.',
+    subRecovery: 'Choose a new password for your JalRaksh AI account.',
     notConfiguredNotice:
       'Account sign-in is not configured on this deployment. Use Demo / Guest Access below to view the dashboard.',
     emailLabel: 'Email Address',
@@ -41,7 +41,6 @@ const COPY = {
     signingInBtn: 'Signing in…',
     googleBtn: 'Continue with Google',
     signingGoogleBtn: 'Redirecting to Google…',
-    guestBtn: 'Demo / Guest Access (Hyderabad Steward)',
     sendResetBtn: 'Send reset link',
     sendingResetBtn: 'Sending reset link…',
     backToSignIn: 'Back to Sign In',
@@ -433,7 +432,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={describedBy}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="steward@jalraksh.org"
+                      placeholder=""
                       className={inputClass(Boolean(errors.email))}
                     />
                   )}
@@ -472,7 +471,7 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={describedBy}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="steward@jalraksh.org"
+                      placeholder=""
                       className={inputClass(Boolean(errors.email))}
                     />
                   )}
