@@ -408,6 +408,151 @@ export function SignInView({ onAuthenticated, onCancel, showOperatorAccess = fal
                     />
                   )}
                 </Field>
+                <button type="submit" disabled={submitting} className={primaryButton}>
+                  {submitting ? (
+                    <>
+                      {spinner}
+                      <span>{t.updatingPassBtn}</span>
+                    </>
+                  ) : (
+                    t.updatePassBtn
+                  )}
+                </button>
+              </form>
+            ) : mode === 'forgot' ? (
+              <form onSubmit={handleForgot} noValidate className="space-y-4">
+                <Field id={ids.email} label={t.emailLabel} error={errors.email}>
+                  {(describedBy) => (
+                    <input
+                      id={ids.email}
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      disabled={disabled}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={describedBy}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder=""
+                      className={inputClass(Boolean(errors.email))}
+                    />
+                  )}
+                </Field>
+                <button type="submit" disabled={disabled} className={primaryButton}>
+                  {submitting ? (
+                    <>
+                      {spinner}
+                      <span>{t.sendingResetBtn}</span>
+                    </>
+                  ) : (
+                    t.sendResetBtn
+                  )}
+                </button>
+                <div className="pt-1 text-center">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => switchMode('signin')}
+                    className="text-xs font-medium text-[#22D3EE] hover:underline focus:outline-none"
+                  >
+                    {t.backToSignIn}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleSignIn} noValidate className="space-y-4">
+                <Field id={ids.email} label={t.emailLabel} error={errors.email}>
+                  {(describedBy) => (
+                    <input
+                      id={ids.email}
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      disabled={disabled}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={describedBy}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder=""
+                      className={inputClass(Boolean(errors.email))}
+                    />
+                  )}
+                </Field>
+
+                <Field id={ids.password} label={t.passwordLabel} error={errors.password}>
+                  {(describedBy) => (
+                    <div className="relative">
+                      <input
+                        id={ids.password}
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        value={password}
+                        disabled={disabled}
+                        aria-invalid={Boolean(errors.password)}
+                        aria-describedby={describedBy}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="•••••••••"
+                        className={`${inputClass(Boolean(errors.password))} pr-10`}
+                      />
+                      <button
+                        type="button"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        disabled={submitting}
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-200 focus:outline-none disabled:opacity-60"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  )}
+                </Field>
+
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <label htmlFor={ids.remember} className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                    <input
+                      id={ids.remember}
+                      type="checkbox"
+                      checked={rememberSession}
+                      onChange={(e) => setRememberSession(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-700 bg-[#0A0F18] accent-[#06B6D4]"
+                    />
+                    <span>{t.rememberSession}</span>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => switchMode('forgot')}
+                    className="text-xs font-medium text-[#22D3EE] hover:underline focus:outline-none disabled:opacity-60"
+                  >
+                    {t.forgotPassword}
+                  </button>
+                </div>
+
+                <button type="submit" disabled={disabled} className={primaryButton}>
+                  {submitting ? (
+                    <>
+                      {spinner}
+                      <span>{t.signingInBtn}</span>
+                    </>
+                  ) : (
+                    t.signInBtn
+                  )}
+                </button>
+
+                <button type="button" disabled={googleDisabled} onClick={handleGoogleSignIn} className={googleButton}>
+                  {submitting ? (
+                    <>
+                      {spinner}
+                      <span>{t.signingGoogleBtn}</span>
+                    </>
+                  ) : (
+                    <>
+                      <GoogleMark />
+                      <span>{t.googleBtn}</span>
+                    </>
+                  )}
+                </button>
+
+                {onCancel && (
+                  <div className="border-t border-slate-800/80 pt-4">
                   </div>
                 )}
               </form>
