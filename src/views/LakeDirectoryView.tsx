@@ -220,7 +220,7 @@ export function LakeDirectoryView({
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
+                  <p className="text-xs text-slate-400 leading-relaxed">
                     {lake.historicalBackground}
                   </p>
                 </div>

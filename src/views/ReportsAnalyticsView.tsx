@@ -1,5 +1,4 @@
 import { Download, FileText, Printer } from 'lucide-react';
-import { jsPDF } from 'jspdf';
 import { useMemo, useState } from 'react';
 import { SectionHeader } from '../components/Common/ProvenanceNote';
 import type {
@@ -100,10 +99,11 @@ export function ReportsAnalyticsView({
     }
     return header + [
       "## Alerts (" + alerts.length + ")",
+      ...(alerts.length > 15 ? [`_Note: Showing first 15 of ${alerts.length} alerts._`] : []),
       ...alerts.slice(0, 15).map((a) => "- **" + a.lakeName + "** (" + a.detectionDate + "): " + shortLine(a.title, 85) + " · " + a.verificationStatus),
     ].join("\n");
   };
-  const shortLine = (v: string, _max?: number) => v.replace(/\s+/g, " ").trim();
+  const shortLine = (v?: string | null, _max?: number) => (v ?? "").replace(/\s+/g, " ").trim();
   const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -138,21 +138,78 @@ export function ReportsAnalyticsView({
     );
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-    const text = buildMarkdownReport();
-    const lines = doc.splitTextToSize(text, 515);
-    doc.setFont('courier', 'normal');
-    doc.setFontSize(9);
-    let y = 48;
-    for (const line of lines) {
-      if (y > 790) {
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const marginX = 44;
+    const maxWidth = pageWidth - marginX * 2;
+    const sanitize = (v: string) =>
+      v
+        .replace(/\*\*/g, '')
+        .replace(/·/g, '|')
+        .replace(/[^\x20-\x7E\n]/g, '?');
+
+    const rawLines = sanitize(buildMarkdownReport()).split(/\r?\n/);
+    let y = 52;
+    let pageNum = 1;
+
+    const drawFooter = () => {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(110);
+      doc.text(`JalRaksh AI  |  Scope: ${reportScope}  |  Page ${pageNum}`, marginX, pageHeight - 24);
+      doc.setTextColor(20);
+    };
+
+    const ensureSpace = (needed: number) => {
+      if (y + needed > pageHeight - 44) {
+        drawFooter();
         doc.addPage();
-        y = 48;
+        pageNum += 1;
+        y = 52;
       }
-      doc.text(line, 40, y);
-      y += 13;
+    };
+
+    drawFooter();
+
+    for (const raw of rawLines) {
+      const line = raw.trim();
+      if (!line) {
+        y += 6;
+        continue;
+      }
+      if (line.startsWith('# ')) {
+        ensureSpace(28);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(15);
+        doc.text(line.slice(2), marginX, y);
+        y += 22;
+      } else if (line.startsWith('## ')) {
+        ensureSpace(24);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text(line.slice(3), marginX, y);
+        y += 18;
+      } else if (line.startsWith('### ')) {
+        ensureSpace(20);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.text(line.slice(4), marginX, y);
+        y += 15;
+      } else {
+        const isBullet = line.startsWith('- ');
+        const text = isBullet ? `* ${line.slice(2)}` : line;
+        doc.setFont(isBullet || line.startsWith('_Note:') ? 'helvetica' : 'helvetica', line.startsWith('_Note:') ? 'italic' : 'normal');
+        doc.setFontSize(9.5);
+        const wrapped = doc.splitTextToSize(text, maxWidth - (isBullet ? 8 : 0));
+        ensureSpace(wrapped.length * 13 + 4);
+        doc.text(wrapped, marginX + (isBullet ? 8 : 0), y);
+        y += wrapped.length * 13 + 3;
+      }
     }
+
     doc.save(`jalraksh-report-${reportScope}.pdf`);
   };
 
